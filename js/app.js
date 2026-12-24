@@ -19,6 +19,9 @@
       theme: "sunny",
       festival: "auto",
       sound: true,
+      timerEnabled: false,
+      timerSeconds: 90,
+      fontSize: "md",
       totalXP: 0,
       dailyXP: 0,
       lastDay: todayKey(),
@@ -45,6 +48,7 @@
       topicId: quiz.topicId,
       grade: quiz.grade,
       queue: quiz.queue,
+      history: quiz.history || [],
       totalTarget: quiz.totalTarget,
       doneCount: quiz.doneCount,
       roundStreak: quiz.roundStreak,
@@ -55,6 +59,7 @@
       isRefill: Boolean(quiz.isRefill),
       simplified: Boolean(quiz.simplified),
       elapsedMs,
+      timeLeft: state.timerEnabled ? Math.max(5, qTimeLeft || state.timerSeconds || 90) : null,
       savedAt: Date.now(),
     };
     saveState();
@@ -91,6 +96,8 @@
       topicId: saved.topicId,
       grade: lessonGrade,
       queue: saved.queue,
+      history: Array.isArray(saved.history) ? saved.history : [],
+      reviewIdx: null,
       totalTarget: saved.totalTarget,
       doneCount: saved.doneCount || 0,
       answered: false,
@@ -109,7 +116,7 @@
       pendingAnswer: null,
       lastCheckCorrect: false,
     };
-    renderQuestion(Boolean(saved.simplified));
+    renderQuestion(Boolean(saved.simplified), saved.timeLeft);
     showView("quiz");
   }
 
@@ -170,6 +177,10 @@
       if (![1, 2, 3, 4, 5].includes(Number(s.grade))) s.grade = 1;
       else s.grade = Number(s.grade);
       if (!s.roundLen || s.roundLen < 30) s.roundLen = 30;
+      if (!["sm", "md", "lg", "xl"].includes(s.fontSize)) s.fontSize = "md";
+      if (![30, 60, 90, 120].includes(Number(s.timerSeconds))) s.timerSeconds = 90;
+      else s.timerSeconds = Number(s.timerSeconds);
+      s.timerEnabled = Boolean(s.timerEnabled);
       if (s.lastDay !== todayKey()) {
         s.dailyXP = 0;
         s.lastDay = todayKey();
@@ -209,11 +220,29 @@
     progress: document.getElementById("view-progress"),
   };
 
+  let activeViewName = "home";
+
+  function syncTopbarHighlight() {
+    const settingsOpen = !document.getElementById("settingsModal").classList.contains("hidden");
+    const heartsOpen = !document.getElementById("heartsModal").classList.contains("hidden");
+    const homeActive = activeViewName === "home" && !settingsOpen && !heartsOpen;
+    const progActive = activeViewName === "progress" && !settingsOpen && !heartsOpen;
+
+    document.getElementById("goHomeBtn").classList.toggle("topbar-active", homeActive);
+    document.getElementById("goHomeBtn").setAttribute("aria-current", homeActive ? "page" : "false");
+    document.getElementById("progressBtn").classList.toggle("topbar-active", progActive);
+    document.getElementById("progressBtn").setAttribute("aria-current", progActive ? "page" : "false");
+    document.getElementById("settingsBtn").classList.toggle("topbar-active", settingsOpen);
+    document.getElementById("heartsHeaderBtn").classList.toggle("topbar-active", heartsOpen);
+  }
+
   function showView(name) {
+    activeViewName = name;
     Object.entries(views).forEach(([k, el]) => {
       el.classList.toggle("active", k === name);
     });
     document.body.classList.toggle("in-lesson", name === "quiz");
+    syncTopbarHighlight();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -239,6 +268,73 @@
         pill.classList.add("hidden");
       }
     }
+  }
+
+  function applyFontSize(size) {
+    const valid = ["sm", "md", "lg", "xl"].includes(size) ? size : "md";
+    document.documentElement.setAttribute("data-font-size", valid);
+    document.querySelectorAll(".font-chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.size === valid);
+    });
+  }
+
+  // Configurable per-question countdown timer
+  let qTimerId = null;
+  let qTimeLeft = 90;
+  let qTimerPaused = false;
+
+  function renderTimerPill() {
+    const el = document.getElementById("quizTimer");
+    if (!el) return;
+    if (!state.timerEnabled) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    const secs = Math.max(0, qTimeLeft);
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    el.textContent = `⏱ ${m}:${String(s).padStart(2, "0")}`;
+    el.classList.remove("warn", "danger");
+    if (secs <= 10) el.classList.add("danger");
+    else if (secs <= 20) el.classList.add("warn");
+  }
+
+  function stopQuestionTimer() {
+    if (qTimerId) {
+      clearInterval(qTimerId);
+      qTimerId = null;
+    }
+    qTimerPaused = false;
+  }
+
+  function pauseQuestionTimer() {
+    qTimerPaused = true;
+  }
+
+  function resumeQuestionTimer() {
+    qTimerPaused = false;
+  }
+
+  function startQuestionTimer(customSecs) {
+    stopQuestionTimer();
+    if (!state.timerEnabled) {
+      renderTimerPill();
+      return;
+    }
+    qTimeLeft = typeof customSecs === "number" && customSecs > 0
+      ? Math.round(customSecs)
+      : (Number(state.timerSeconds) || 90);
+    renderTimerPill();
+    qTimerId = setInterval(() => {
+      if (!quiz || quiz.answered || quiz.reviewIdx !== null || qTimerPaused || !views.quiz.classList.contains("active")) return;
+      qTimeLeft--;
+      renderTimerPill();
+      if (qTimeLeft <= 0) {
+        stopQuestionTimer();
+        checkCurrentAnswer({ timedOut: true });
+      }
+    }, 1000);
   }
 
   function applyTheme(theme) {
@@ -303,6 +399,12 @@
     document.getElementById("heroTitle").textContent = customName ? `Hi ${customName}! Let's learn math.` : "Let's master math!";
     document.getElementById("headerGradeLabel").textContent = `Grade ${state.grade}`;
     document.getElementById("unitKicker").textContent = `UNIT ${state.grade} • GRADE ${state.grade} PATH`;
+    const studyGB = document.getElementById("studyGradeBadge");
+    if (studyGB) studyGB.textContent = `Grade ${state.grade}`;
+    const progGB = document.getElementById("progressGradeBadge");
+    if (progGB) progGB.textContent = `Grade ${state.grade}`;
+    const lessonGB = document.getElementById("lessonGradeBadge");
+    if (lessonGB) lessonGB.textContent = `Grade ${(quiz && quiz.grade) || state.grade}`;
     document.getElementById("progressTitle").textContent = customName ? `${customName}'s Stats` : "My Stats";
     document.querySelector(".brand-badge").textContent = customName ? customName.charAt(0).toUpperCase() : "M";
     document.title = customName ? `${customName}'s Math — Grades 1 to 5` : "Math Quest — Grades 1 to 5";
@@ -506,6 +608,8 @@
       topicId: isRefill ? "mixed" : topicId,
       grade: state.grade,
       queue: generated,
+      history: [],
+      reviewIdx: null,
       totalTarget: generated.length,
       doneCount: 0,
       answered: false,
@@ -574,7 +678,9 @@
     document.getElementById("qSimpleBadge").classList.toggle("hidden", !isSimple);
     const btn = document.getElementById("simplifyBtn");
     btn.setAttribute("aria-pressed", String(isSimple));
-    btn.textContent = isSimple ? "↩ Original" : "🖼️ Pictorial";
+    btn.innerHTML = isSimple
+      ? `↩ Original <kbd class="kbd-hint">P</kbd>`
+      : `🖼️ Pictorial <kbd class="kbd-hint">P</kbd>`;
   }
 
   function renderInteractiveArea(q) {
@@ -841,12 +947,158 @@
     addSwitchBack();
   }
 
-  function renderQuestion(preserveSimple) {
+  function renderHistoryReview() {
+    if (!quiz || quiz.reviewIdx === null) return;
+    const entry = quiz.history[quiz.reviewIdx];
+    if (!entry) {
+      exitHistoryReview();
+      return;
+    }
+    pauseQuestionTimer();
+    const rq = entry.q;
+    const topic = getTopic(rq.topic);
+
+    document.getElementById("reviewModeBanner").classList.remove("hidden");
+    document.getElementById("reviewModeLabel").textContent =
+      `👀 Answered Question ${quiz.reviewIdx + 1} of ${quiz.history.length}`;
+
+    document.getElementById("levelUpToast").classList.add("hidden");
+    const badge = document.getElementById("qTopicBadge");
+    badge.textContent = topic.name;
+    badge.style.background = topic.soft;
+    badge.style.color = topic.dark;
+    const diff = rq.difficulty || "easy";
+    const diffBadge = document.getElementById("qDiffBadge");
+    diffBadge.className = `q-diff-badge diff-${diff}`;
+    diffBadge.textContent = diff === "easy" ? "🟢 Easy" : diff === "medium" ? "🟡 Medium" : "🔴 Hard";
+    document.getElementById("qModePill").textContent = "Read-only review";
+    document.getElementById("qSimpleBadge").classList.add("hidden");
+    document.getElementById("qRetryBadge").classList.add("hidden");
+    document.getElementById("qStreakBadge").classList.add("hidden");
+
+    const promptEl = document.getElementById("questionPrompt");
+    promptEl.textContent = rq.prompt;
+    promptEl.classList.remove("hidden");
+    const sub = document.getElementById("questionSubprompt");
+    if (rq.subPrompt) { sub.textContent = rq.subPrompt; sub.classList.remove("hidden"); }
+    else sub.classList.add("hidden");
+
+    const vis = document.getElementById("questionVisual");
+    if (rq.visualSvg) { vis.innerHTML = rq.visualSvg; vis.classList.remove("hidden"); }
+    else { vis.innerHTML = ""; vis.classList.add("hidden"); }
+
+    document.getElementById("interactiveArea").classList.add("hidden");
+    document.getElementById("hintBox").classList.add("hidden");
+
+    const revCard = document.getElementById("historyReviewCard");
+    revCard.className = `history-review-card ${entry.isCorrect ? "was-correct" : "was-wrong"}`;
+    const statusText = entry.timedOut ? "⏱ Time's up" : entry.isCorrect ? "✓ Correct!" : "✕ Missed";
+    const yourText = entry.timedOut ? "No answer" : entry.userVal;
+    const sig = `${rq.topic}|${rq.prompt}|${rq.answerText}`;
+    const alreadyFixed = !entry.isCorrect && quiz.history.some(
+      (h, idx) => idx > quiz.reviewIdx && h.isCorrect && `${h.q.topic}|${h.q.prompt}|${h.q.answerText}` === sig
+    );
+    const retryHtml = !entry.isCorrect
+      ? (alreadyFixed
+          ? `<div class="hrev-fixed-pill">✓ Fixed on retry!</div>`
+          : `<div class="hrev-actions"><button class="duo-btn duo-btn-green sm-btn" id="historyRetryBtn" type="button">🔄 Try Again</button></div>`)
+      : "";
+    revCard.innerHTML = `
+      <div class="hrev-status">${statusText}</div>
+      <div class="hrev-meta">Your answer: <strong>${U.escapeHtml(yourText)}</strong> • Correct: <strong>${U.escapeHtml(rq.answerText)}</strong></div>
+      <div class="hrev-explain">${U.escapeHtml(rq.explanation)}</div>
+      ${retryHtml}
+    `;
+    const retryBtn = revCard.querySelector("#historyRetryBtn");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        U.Sound.pop();
+        retryHistoryQuestion(entry.q);
+      });
+    }
+    revCard.classList.remove("hidden");
+
+    setLessonBuddy(entry.isCorrect ? "happy" : "think", entry.isCorrect ? "Great job on this one!" : "Here's how to solve it!");
+
+    document.getElementById("drawerIdle").classList.add("hidden");
+    document.getElementById("drawerReview").classList.remove("hidden");
+    document.getElementById("reviewPrevBtn").disabled = quiz.reviewIdx <= 0;
+    document.getElementById("reviewNextBtn").disabled = quiz.reviewIdx >= quiz.history.length - 1;
+  }
+
+  function retryHistoryQuestion(rq) {
+    if (!quiz || !rq) return;
+    const sig = `${rq.topic}|${rq.prompt}|${rq.answerText}`;
+    // Remove any pending retry copy from later in the queue so it won't appear twice
+    const existingIdx = quiz.queue.findIndex(
+      (item) => item.isRetry && `${item.topic}|${item.prompt}|${item.answerText}` === sig
+    );
+    let retryQ;
+    if (existingIdx === 0) {
+      // Already the active front question
+      exitHistoryReview();
+      return;
+    } else if (existingIdx > 0) {
+      retryQ = quiz.queue.splice(existingIdx, 1)[0];
+    } else {
+      retryQ = { ...rq, isRetry: true, extraPractice: true };
+    }
+    quiz.queue.unshift(retryQ);
+    quiz.reviewIdx = null;
+    renderQuestion();
+    persistActiveLesson();
+  }
+
+  function exitHistoryReview() {
+    if (!quiz) return;
+    quiz.reviewIdx = null;
+    const q = currentQ();
+    const topic = getTopic(q.topic);
+    const diff = q.difficulty || "easy";
+
+    document.getElementById("reviewModeBanner").classList.add("hidden");
+    document.getElementById("historyReviewCard").classList.add("hidden");
+    document.getElementById("interactiveArea").classList.remove("hidden");
+    document.getElementById("drawerReview").classList.add("hidden");
+    document.getElementById("drawerIdle").classList.remove("hidden");
+
+    const badge = document.getElementById("qTopicBadge");
+    badge.textContent = quiz.isRefill ? `❤️ Warm-up • ${topic.name}` : topic.name;
+    badge.style.background = topic.soft;
+    badge.style.color = topic.dark;
+    const diffBadge = document.getElementById("qDiffBadge");
+    diffBadge.className = `q-diff-badge diff-${diff}`;
+    diffBadge.textContent = diff === "easy" ? "🟢 Easy" : diff === "medium" ? "🟡 Medium" : "🔴 Hard";
+    document.getElementById("qModePill").textContent = q.interactiveLabel || "Choose one";
+    document.getElementById("qRetryBadge").classList.toggle("hidden", !q.isRetry);
+    const sBadge = document.getElementById("qStreakBadge");
+    if (quiz.roundStreak >= 2) { sBadge.classList.remove("hidden"); sBadge.textContent = `🔥 ${quiz.roundStreak} streak!`; }
+    else sBadge.classList.add("hidden");
+    document.getElementById("hintBox").textContent = q.hint;
+
+    applyQuestionWording();
+    setLessonBuddy("idle");
+    resumeQuestionTimer();
+  }
+
+  function renderQuestion(preserveSimple, customSecs) {
     const q = currentQ();
     const topic = getTopic(q.topic);
 
     quiz.answered = false;
+    quiz.reviewIdx = null;
     if (!preserveSimple) quiz.simplified = false;
+
+    document.getElementById("reviewModeBanner").classList.add("hidden");
+    document.getElementById("historyReviewCard").classList.add("hidden");
+    document.getElementById("interactiveArea").classList.remove("hidden");
+    document.getElementById("drawerReview").classList.add("hidden");
+
+    const prevBtn = document.getElementById("prevQuestionBtn");
+    if (prevBtn) prevBtn.disabled = !(quiz.history && quiz.history.length > 0);
+
+    const lessonGB = document.getElementById("lessonGradeBadge");
+    if (lessonGB) lessonGB.textContent = `Grade ${quiz.grade}`;
 
     const pct = Math.min(100, Math.round((quiz.doneCount / quiz.totalTarget) * 100));
     const fillEl = document.getElementById("quizProgressFill");
@@ -940,28 +1192,35 @@
       : C.pickLine(state.buddyId || "leo", q.isRetry ? "think" : "idle");
     setLessonBuddy(leveledUp ? "party" : q.isRetry ? "think" : "idle", intro);
     document.getElementById("answerPopup").classList.add("hidden");
+    startQuestionTimer(customSecs);
   }
 
   function normalizeAns(str) {
     return String(str || "").trim().replace(/\s+/g, "").toLowerCase();
   }
 
-  function checkCurrentAnswer() {
-    if (!quiz || quiz.answered || quiz.pendingAnswer === null) return;
+  function checkCurrentAnswer(opts) {
+    const timedOut = Boolean(opts && opts.timedOut);
+    if (!quiz || quiz.answered || quiz.reviewIdx !== null) return;
+    if (!timedOut && quiz.pendingAnswer === null) return;
     quiz.answered = true;
+    stopQuestionTimer();
 
     const q = currentQ();
-    const userVal = String(quiz.pendingAnswer).trim();
+    const userVal = timedOut ? "" : String(quiz.pendingAnswer).trim();
     let isCorrect =
-      normalizeAns(userVal) === normalizeAns(q.answerText) ||
-      U.canonicalOptionKey(userVal) === U.canonicalOptionKey(q.answerText);
+      !timedOut &&
+      (normalizeAns(userVal) === normalizeAns(q.answerText) ||
+        U.canonicalOptionKey(userVal) === U.canonicalOptionKey(q.answerText));
 
     // Numeric equivalence (e.g. 2.0 === 2)
-    if (!isCorrect && /^\d+(\.\d+)?$/.test(userVal) && /^\d+(\.\d+)?$/.test(q.answerText)) {
+    if (!timedOut && !isCorrect && /^\d+(\.\d+)?$/.test(userVal) && /^\d+(\.\d+)?$/.test(q.answerText)) {
       isCorrect = Math.abs(Number(userVal) - Number(q.answerText)) < 1e-6;
     }
 
     quiz.lastCheckCorrect = isCorrect;
+    quiz.history = quiz.history || [];
+    quiz.history.push({ q, userVal, isCorrect, timedOut });
 
     // Highlight choice cards if applicable
     document.querySelectorAll(".choice-card").forEach((c) => {
@@ -998,7 +1257,7 @@
       state.currentStreak++;
       state.bestStreak = Math.max(state.bestStreak, state.currentStreak);
       quiz.roundStreak++;
-      quiz.doneCount++;
+      if (!q.extraPractice) quiz.doneCount++;
       U.Sound.correct();
       U.Confetti.launch(quiz.roundStreak >= 3 ? 42 : 22);
       const mood = quiz.roundStreak >= 3 ? "party" : "happy";
@@ -1024,15 +1283,15 @@
         void hEl.offsetWidth;
         hEl.classList.add("shake");
       }
-      // Re-queue missed question to the end (cannot skip past!)
+      // Re-queue missed/timed-out question to the end (cannot skip past!)
       quiz.queue.push({ ...q, isRetry: true });
       U.Sound.heartLost();
       setLessonBuddy("oops");
 
       popupCard.classList.add("is-wrong");
       document.getElementById("popupBuddySvg").innerHTML = C.renderSvg(state.buddyId || "leo", "oops", 86);
-      document.getElementById("popupIcon").textContent = "✕";
-      document.getElementById("popupTitle").textContent = "NOT QUITE!";
+      document.getElementById("popupIcon").textContent = timedOut ? "⏱" : "✕";
+      document.getElementById("popupTitle").textContent = timedOut ? "TIME'S UP!" : "NOT QUITE!";
       document.getElementById("popupAnswerText").textContent = `Answer: ${q.answerText}`;
       document.getElementById("popupExplainText").textContent = `${q.explanation} (We'll try this again!)`;
       const pNext = document.getElementById("popupNextBtn");
@@ -1055,11 +1314,13 @@
     document.getElementById("answerPopup").classList.add("hidden");
     quiz.queue.shift();
     if (!quiz.isRefill && state.hearts <= 0) {
+      stopQuestionTimer();
       tickHeartRefill();
       document.getElementById("heartsModal").classList.remove("hidden");
       return;
     }
     if (quiz.queue.length === 0) {
+      stopQuestionTimer();
       clearSavedLesson();
       finishLesson();
     } else {
@@ -1192,12 +1453,15 @@
     document.getElementById("heartsModalTitle").textContent =
       state.hearts >= MAX_HEARTS ? "Hearts are Full! ❤️" : `${state.hearts}/5 Hearts Left`;
     document.getElementById("heartsModal").classList.remove("hidden");
+    syncTopbarHighlight();
   });
   document.getElementById("lessonHearts").addEventListener("click", () => {
+    pauseQuestionTimer();
     tickHeartRefill();
     document.getElementById("heartsModalTitle").textContent =
       state.hearts >= MAX_HEARTS ? "Hearts are Full! ❤️" : `${state.hearts}/5 Hearts Left`;
     document.getElementById("heartsModal").classList.remove("hidden");
+    syncTopbarHighlight();
   });
 
   // Node Popover
@@ -1216,11 +1480,16 @@
   // Hearts Modal (1-hour refill OR earn via 3-question practice)
   document.getElementById("practiceRefillBtn").addEventListener("click", () => {
     document.getElementById("heartsModal").classList.add("hidden");
+    syncTopbarHighlight();
     startLesson("mixed", true);
   });
   document.getElementById("closeHeartsBtn").addEventListener("click", () => {
     document.getElementById("heartsModal").classList.add("hidden");
-    if (!(views.quiz.classList.contains("active") && quiz && state.hearts > 0)) {
+    syncTopbarHighlight();
+    if (views.quiz.classList.contains("active") && quiz && state.hearts > 0) {
+      resumeQuestionTimer();
+    } else {
+      stopQuestionTimer();
       renderPath();
       showView("home");
     }
@@ -1228,31 +1497,62 @@
 
   // Study
   document.getElementById("studyBackBtn").addEventListener("click", () => {
-    if (returnToQuiz && quiz) { returnToQuiz = false; showView("quiz"); }
+    if (returnToQuiz && quiz) { returnToQuiz = false; resumeQuestionTimer(); showView("quiz"); }
     else { renderPath(); showView("home"); }
   });
   document.querySelectorAll(".study-tab").forEach((tab) => {
     tab.addEventListener("click", () => { U.Sound.pop(); activeStudyTab = tab.dataset.tab; renderStudyTab(); });
   });
   document.getElementById("startQuizFromStudyBtn").addEventListener("click", () => {
-    if (returnToQuiz && quiz) { returnToQuiz = false; showView("quiz"); }
+    if (returnToQuiz && quiz) { returnToQuiz = false; resumeQuestionTimer(); showView("quiz"); }
     else startLesson(activeTopicId, false);
   });
 
   // Stop Lesson confirmation modal (allows stopping cleanly; no skipping ahead)
   document.getElementById("quizQuitBtn").addEventListener("click", () => {
+    pauseQuestionTimer();
     document.getElementById("stopLessonModal").classList.remove("hidden");
   });
   document.getElementById("resumeLessonBtn").addEventListener("click", () => {
     document.getElementById("stopLessonModal").classList.add("hidden");
+    resumeQuestionTimer();
   });
   document.getElementById("confirmStopBtn").addEventListener("click", () => {
     document.getElementById("stopLessonModal").classList.add("hidden");
     document.getElementById("answerPopup").classList.add("hidden");
     persistActiveLesson();
+    stopQuestionTimer();
     quiz = null;
     renderPath();
     showView("home");
+  });
+
+  // Previous Answered Question Review controls
+  document.getElementById("prevQuestionBtn").addEventListener("click", () => {
+    if (!quiz || !quiz.history || quiz.history.length === 0) return;
+    U.Sound.pop();
+    quiz.reviewIdx = quiz.history.length - 1;
+    renderHistoryReview();
+  });
+  document.getElementById("reviewPrevBtn").addEventListener("click", () => {
+    if (!quiz || quiz.reviewIdx === null || quiz.reviewIdx <= 0) return;
+    U.Sound.pop();
+    quiz.reviewIdx--;
+    renderHistoryReview();
+  });
+  document.getElementById("reviewNextBtn").addEventListener("click", () => {
+    if (!quiz || quiz.reviewIdx === null || quiz.reviewIdx >= quiz.history.length - 1) return;
+    U.Sound.pop();
+    quiz.reviewIdx++;
+    renderHistoryReview();
+  });
+  document.getElementById("reviewReturnBtn").addEventListener("click", () => {
+    U.Sound.pop();
+    exitHistoryReview();
+  });
+  document.getElementById("returnToCurrentBtn").addEventListener("click", () => {
+    U.Sound.pop();
+    exitHistoryReview();
   });
   document.getElementById("resumeSavedBtn").addEventListener("click", () => {
     U.Sound.pop();
@@ -1272,19 +1572,21 @@
 
   document.getElementById("quizStudyBtn").addEventListener("click", () => {
     if (!quiz) return;
+    pauseQuestionTimer();
     openStudy(currentQ().topic, true);
   });
   document.getElementById("simplifyBtn").addEventListener("click", () => {
-    if (!quiz) return;
+    if (!quiz || quiz.reviewIdx !== null) return;
     U.Sound.pop();
     quiz.simplified = !quiz.simplified;
     applyQuestionWording();
     if (!quiz.answered) setLessonBuddy(quiz.simplified ? "think" : "idle");
   });
   document.getElementById("hintBtn").addEventListener("click", () => {
+    if (!quiz || quiz.reviewIdx !== null) return;
     U.Sound.pop();
     const hidden = document.getElementById("hintBox").classList.toggle("hidden");
-    if (!quiz || !quiz.answered) setLessonBuddy(hidden ? "idle" : "think");
+    if (!quiz.answered) setLessonBuddy(hidden ? "idle" : "think");
   });
   document.getElementById("homeBuddyBtn").addEventListener("click", () => {
     U.Sound.pop();
@@ -1296,7 +1598,7 @@
     if (quiz && !quiz.answered) setLessonBuddy("happy", C.pickLine(state.buddyId || "leo", "happy"));
     giggleEl(document.getElementById("lessonBuddySvg"));
   });
-  document.getElementById("checkBtn").addEventListener("click", checkCurrentAnswer);
+  document.getElementById("checkBtn").addEventListener("click", () => checkCurrentAnswer({ timedOut: false }));
   document.getElementById("nextBtn").addEventListener("click", () => { U.Sound.pop(); advanceLesson(); });
   document.getElementById("popupNextBtn").addEventListener("click", () => { U.Sound.pop(); advanceLesson(); });
 
@@ -1309,8 +1611,8 @@
   document.getElementById("progressBackBtn").addEventListener("click", () => { renderPath(); showView("home"); });
   document.getElementById("resetProgressBtn").addEventListener("click", () => {
     if (!confirm("Reset all XP, streaks, crowns, and stats?")) return;
-    const { name, grade, roundLen, theme, festival, sound } = state;
-    state = { ...defaultState(), name, grade, roundLen, theme, festival, sound };
+    const { name, grade, roundLen, theme, festival, sound, timerEnabled, timerSeconds, fontSize } = state;
+    state = { ...defaultState(), name, grade, roundLen, theme, festival, sound, timerEnabled, timerSeconds, fontSize };
     saveState();
     renderProgress();
     renderPath();
@@ -1327,15 +1629,38 @@
   const modal = document.getElementById("settingsModal");
   const nameInput = document.getElementById("studentNameInput");
   const festSelect = document.getElementById("festivalSelect");
+  const timerToggleBtn = document.getElementById("timerToggleBtn");
+  const timerDurSelect = document.getElementById("timerDurationSelect");
   let pendingTheme = state.theme;
   let pendingFestival = state.festival || "auto";
+  let pendingTimerEnabled = Boolean(state.timerEnabled);
+  let pendingTimerSeconds = Number(state.timerSeconds) || 90;
+  let pendingFontSize = state.fontSize || "md";
+
+  const syncTimerToggleUi = () => {
+    if (timerToggleBtn) {
+      timerToggleBtn.setAttribute("aria-pressed", String(pendingTimerEnabled));
+      timerToggleBtn.textContent = pendingTimerEnabled ? "ON" : "OFF";
+    }
+    if (timerDurSelect) {
+      timerDurSelect.value = String(pendingTimerSeconds);
+      timerDurSelect.disabled = !pendingTimerEnabled;
+    }
+  };
+
   const openSettingsModal = () => {
     pendingTheme = state.theme;
     pendingFestival = state.festival || "auto";
+    pendingTimerEnabled = Boolean(state.timerEnabled);
+    pendingTimerSeconds = Number(state.timerSeconds) || 90;
+    pendingFontSize = state.fontSize || "md";
     nameInput.value = state.name;
     if (festSelect) festSelect.value = pendingFestival;
+    syncTimerToggleUi();
+    applyFontSize(pendingFontSize);
     document.querySelectorAll(".theme-chip").forEach((c) => c.classList.toggle("active", c.dataset.theme === pendingTheme));
     modal.classList.remove("hidden");
+    syncTopbarHighlight();
     nameInput.focus();
   };
   document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
@@ -1348,6 +1673,8 @@
     modal.classList.add("hidden");
     applyTheme(state.theme);
     applyFestival(state.festival);
+    applyFontSize(state.fontSize);
+    syncTopbarHighlight();
   };
   document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
   modal.addEventListener("click", (e) => { if (e.target === modal) closeSettings(); });
@@ -1364,18 +1691,47 @@
       applyFestival(pendingFestival);
     });
   }
+  if (timerToggleBtn) {
+    timerToggleBtn.addEventListener("click", () => {
+      pendingTimerEnabled = !pendingTimerEnabled;
+      U.Sound.pop();
+      syncTimerToggleUi();
+    });
+  }
+  if (timerDurSelect) {
+    timerDurSelect.addEventListener("change", () => {
+      pendingTimerSeconds = Number(timerDurSelect.value) || 90;
+    });
+  }
+  document.querySelectorAll(".font-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      pendingFontSize = chip.dataset.size || "md";
+      U.Sound.pop();
+      applyFontSize(pendingFontSize);
+    });
+  });
   document.getElementById("saveSettingsBtn").addEventListener("click", () => {
     state.name = nameInput.value.trim();
     state.theme = pendingTheme;
     state.festival = pendingFestival;
+    state.timerEnabled = pendingTimerEnabled;
+    state.timerSeconds = pendingTimerSeconds;
+    state.fontSize = pendingFontSize;
     saveState();
     applyTheme(state.theme);
     applyFestival(state.festival);
+    applyFontSize(state.fontSize);
+    if (quiz && views.quiz.classList.contains("active") && !quiz.answered) {
+      startQuestionTimer();
+    } else {
+      renderTimerPill();
+    }
     renderPath();
     modal.classList.add("hidden");
+    syncTopbarHighlight();
   });
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts: G = Guide, P = Pictorial, H = Hint, 1-4 = choices, Enter = Check/Continue, ArrowLeft = Prev
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeNodePopover();
@@ -1383,28 +1739,48 @@
       const stopM = document.getElementById("stopLessonModal");
       if (stopM && !stopM.classList.contains("hidden")) {
         stopM.classList.add("hidden");
+        resumeQuestionTimer();
       }
       document.getElementById("heartsModal").classList.add("hidden");
+      syncTopbarHighlight();
+      if (quiz && quiz.reviewIdx !== null) exitHistoryReview();
       return;
     }
     if (!views.quiz.classList.contains("active") || !quiz) return;
+    if (!modal.classList.contains("hidden")) return;
+    const inInput = document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT");
+
     if (e.key === "Enter") {
-      if (quiz.answered) {
+      if (quiz.reviewIdx !== null) {
+        e.preventDefault();
+        exitHistoryReview();
+      } else if (quiz.answered) {
         e.preventDefault();
         advanceLesson();
       } else if (!document.getElementById("checkBtn").disabled) {
         e.preventDefault();
-        checkCurrentAnswer();
+        checkCurrentAnswer({ timedOut: false });
       }
       return;
     }
-    if (!quiz.answered && ["1", "2", "3", "4"].includes(e.key) && currentQ().interactiveType === "choice") {
+    if (inInput) return;
+
+    const k = e.key.toLowerCase();
+    if (k === "g") {
+      document.getElementById("quizStudyBtn").click();
+    } else if (k === "p" && quiz.reviewIdx === null) {
+      document.getElementById("simplifyBtn").click();
+    } else if (k === "h" && !quiz.answered && quiz.reviewIdx === null) {
+      document.getElementById("hintBtn").click();
+    } else if (e.key === "ArrowLeft" && quiz.history && quiz.history.length > 0) {
+      if (quiz.reviewIdx === null) document.getElementById("prevQuestionBtn").click();
+      else document.getElementById("reviewPrevBtn").click();
+    } else if (e.key === "ArrowRight" && quiz.reviewIdx !== null) {
+      if (quiz.reviewIdx < quiz.history.length - 1) document.getElementById("reviewNextBtn").click();
+      else exitHistoryReview();
+    } else if (!quiz.answered && quiz.reviewIdx === null && ["1", "2", "3", "4"].includes(e.key) && currentQ().interactiveType === "choice") {
       const card = document.querySelectorAll(".choice-card")[Number(e.key) - 1];
       if (card) card.click();
-    } else if (e.key.toLowerCase() === "s" && document.activeElement?.tagName !== "INPUT") {
-      document.getElementById("simplifyBtn").click();
-    } else if (e.key.toLowerCase() === "h" && !quiz.answered && document.activeElement?.tagName !== "INPUT") {
-      document.getElementById("hintBtn").click();
     }
   });
 
@@ -1416,8 +1792,10 @@
   state.grade = [1, 2, 3, 4, 5].includes(Number(state.grade)) ? Number(state.grade) : 1;
   applyTheme(state.theme);
   applyFestival(state.festival);
+  applyFontSize(state.fontSize);
   saveState();
   tickHeartRefill();
   setInterval(tickHeartRefill, 1000);
   renderPath();
+  syncTopbarHighlight();
 })();

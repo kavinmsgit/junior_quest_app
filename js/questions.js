@@ -50,7 +50,7 @@
         simpleVisualSvg: V.picApples(a, b),
         options: nearbyIntOptions(ans, 4, false),
         answerText: ans,
-        hint: `Start at ${a} and count forward ${b} steps: ${Array.from({ length: b }, (_, i) => a + i + 1).slice(0, 4).join(", ")}${b > 4 ? "..." : ""}.`,
+        hint: "Example: for 3 + 2, start at 3 and hop 2 steps forward (4, 5). That lands on 5! Try the same way here.",
         explanation: `${a} + ${b} = ${ans}. Starting from ${a} and adding ${b} lands on ${ans}.`,
       });
     }
@@ -74,7 +74,7 @@
           return ans + offset >= 0 ? ans + offset : null;
         }),
         answerText: ans,
-        hint: `Break ${b} into ${bTens} + ${bOnes}. First add ${a} + ${bTens} = ${a + bTens}.`,
+        hint: "Example: for 24 + 13, split 13 into 10 + 3. Add 24 + 10 = 34, then 34 + 3 = 37.",
         explanation: `${a} + ${bTens} = ${a + bTens}, then + ${bOnes} = ${ans}.`,
       });
     }
@@ -97,7 +97,7 @@
           return ans + offset > 0 ? ans + offset : null;
         }),
         answerText: ans,
-        hint: `Ones: ${aO + bO}. Tens: ${aT + bT}. Hundreds: ${aH + bH}.`,
+        hint: "Example: for 125 + 142, add hundreds (100+100=200), tens (20+40=60), and ones (5+2=7), then combine: 267.",
         explanation: `Adding place by place: ${a} + ${b} = ${ans}.`,
       });
     }
@@ -119,7 +119,7 @@
             return v > 0 ? v : null;
           }),
           answerText: ans,
-          hint: `Subtract ${a} from ${sum} to find the missing addend.`,
+          hint: "Example: for 20 + ? = 55, flip it around: 55 − 20 = 35, so 20 + 35 = 55.",
           explanation: `${sum} − ${a} = ${ans}, so ${a} + ${ans} = ${sum}.`,
         });
       }
@@ -135,7 +135,7 @@
         simpleVisualSvg: V.picBase10Add(a, b),
         options: U.uniqueNumericOptions(ans, 4, () => ans + U.pick([-1000, -100, -10, 10, 100, 1000])),
         answerText: ans,
-        hint: `Estimate first: ${Math.round(a / 100) * 100} + ${Math.round(b / 100) * 100} ≈ ${Math.round((a + b) / 100) * 100}.`,
+        hint: "Example: for 1,240 + 2,130, add thousands (3,000), hundreds (300), tens (70) → 3,370. Regroup whenever a column reaches 10!",
         explanation: `${a} + ${b} = ${ans}.`,
       });
     }
@@ -159,7 +159,7 @@
           return v > 0 ? (v / 10).toFixed(1) : null;
         }),
         answerText: ansStr,
-        hint: `Think of tenths: ${a10} tenths + ${b10} tenths = ${a10 + b10} tenths.`,
+        hint: "Example: for 1.4 + 2.3, line up the dots: add tenths (0.4 + 0.3 = 0.7) and ones (1 + 2 = 3) → 3.7.",
         explanation: `${aStr} + ${bStr} = ${ansStr} (keep the decimal points lined up).`,
       });
     }
@@ -175,7 +175,7 @@
       simpleVisualSvg: V.picBase10Add(Math.floor(a / 10) * 10, Math.floor(b / 10) * 10),
       options: U.uniqueNumericOptions(ans, 4, () => ans + U.pick([-1000, -100, -10, 10, 100, 1000])),
       answerText: ans,
-      hint: `Add the thousands first (${Math.floor(a / 1000) * 1000} + ${Math.floor(b / 1000) * 1000}), then the rest.`,
+      hint: "Example: for 12,300 + 4,200, add thousands (12,000 + 4,000 = 16,000), then add the rest (300 + 200 = 500) → 16,500.",
       explanation: `${a} + ${b} = ${ans}.`,
     });
   }
@@ -198,7 +198,7 @@
         simpleVisualSvg: V.picBalloonsSub(a, b),
         options: nearbyIntOptions(ans, 4, false),
         answerText: ans,
-        hint: `Start at ${a} and count back ${b} steps.`,
+        hint: "Example: for 6 − 2, start at 6 and hop back 2 steps (5, 4) to get 4!",
         explanation: `When you take ${b} away from ${a}, you have ${ans} left.`,
       });
     }
@@ -220,7 +220,7 @@
           return v >= 0 ? v : null;
         }),
         answerText: ans,
-        hint: `Check your answer by adding: ? + ${b} = ${a}.`,
+        hint: "Example: for 43 − 12, subtract 10 (33), then subtract 2 (31). Check by adding: 31 + 12 = 43!",
         explanation: `${a} − ${b} = ${ans} (check: ${ans} + ${b} = ${a}).`,
       });
     }
@@ -241,7 +241,7 @@
           return v >= 0 ? v : null;
         }),
         answerText: ans,
-        hint: `Check the inverse: ${b} + ? = ${a}.`,
+        hint: "Example: for 352 − 128, borrow 1 ten so 12 − 8 = 4, then tens 4 − 2 = 2, hundreds 3 − 1 = 2 → 224.",
         explanation: `${a} − ${b} = ${ans} because ${ans} + ${b} = ${a}.`,
       });
     }
@@ -261,7 +261,7 @@
           return v >= 0 ? v : null;
         }),
         answerText: ans,
-        hint: `Estimate first: ${Math.round(a / 100) * 100} − ${Math.round(b / 100) * 100}.`,
+        hint: "Example: for 4,500 − 1,200, subtract thousands (3,000) and hundreds (300) → 3,300. Borrow from the left when a top digit is smaller!",
         explanation: `${a} − ${b} = ${ans}.`,
       });
     }
@@ -284,7 +284,7 @@
         return v >= 0 ? (v / 10).toFixed(1) : null;
       }),
       answerText: ansStr,
-      hint: `Subtract tenths: ${a10} tenths − ${b10} tenths = ${a10 - b10} tenths.`,
+      hint: "Example: for 5.6 − 2.3, subtract tenths (6 − 3 = 3) and ones (5 − 2 = 3), keeping the dot lined up → 3.3.",
       explanation: `${aStr} − ${bStr} = ${ansStr}.`,
     });
   }
@@ -306,7 +306,7 @@
         simpleVisualSvg: V.picCookieTrays(rows, cols),
         options: nearbyIntOptions(ans, 4, false),
         answerText: ans,
-        hint: `Add ${cols} together ${rows} time${rows === 1 ? "" : "s"}!`,
+        hint: "Example: 2 × 3 means 2 rows of 3: add 3 + 3 = 6!",
         explanation: `${rows} groups of ${cols} makes ${Array(rows).fill(cols).join(" + ")} = ${ans}.`,
       });
     }
@@ -328,7 +328,7 @@
           return v > 0 ? v : null;
         }),
         answerText: ans,
-        hint: `Skip count by ${a}'s, ${b} times: ${Array.from({ length: Math.min(b, 5) }, (_, i) => a * (i + 1)).join(", ")}${b > 5 ? "..." : ""}.`,
+        hint: "Example: for 3 × 4, skip-count by 3s four times: 3, 6, 9, 12 → 12!",
         explanation: `${a} × ${b} = ${ans}.`,
       });
     }
@@ -352,7 +352,7 @@
           return v > 0 ? v : null;
         }),
         answerText: ans,
-        hint: `Break it up: (${a} × ${b1}) + (${a} × ${b2}).`,
+        hint: "Example: for 6 × 7, split 7 into 5 + 2: (6 × 5) + (6 × 2) = 30 + 12 = 42.",
         explanation: `${a} × ${b} = ${ans}.`,
       });
     }
@@ -375,7 +375,7 @@
           return v > 0 ? v : null;
         }),
         answerText: ans,
-        hint: `(${aT} × ${b}) + (${aO} × ${b}) = ${aT * b} + ${aO * b}.`,
+        hint: "Example: for 23 × 4, split 23 into 20 + 3: (20 × 4) + (3 × 4) = 80 + 12 = 92.",
         explanation: `${aT} × ${b} = ${aT * b} and ${aO} × ${b} = ${aO * b}. Total = ${ans}.`,
       });
     }
@@ -398,7 +398,7 @@
           return v > 0 ? (v / 10).toFixed(1) : null;
         }),
         answerText: ansStr,
-        hint: `First calculate ${d10} × ${w} = ${d10 * w}, then divide by 10.`,
+        hint: "Example: for 1.5 × 3, pretend there's no dot (15 × 3 = 45), then put 1 decimal place back → 4.5.",
         explanation: `${d10} × ${w} = ${d10 * w}. Placing 1 decimal digit gives ${ansStr}.`,
       });
     }
@@ -416,7 +416,7 @@
       simpleVisualSvg: V.picAreaModel(Math.floor(a / 10) * 10, a % 10, bT, bO),
       options: U.uniqueNumericOptions(ans, 4, () => ans + U.pick([-a, a, -b, b, -10, 10])),
       answerText: ans,
-      hint: `Multiply ${a} × ${bT} and add ${a} × ${bO}.`,
+      hint: "Example: for 14 × 12, split 12 into 10 + 2: (14 × 10) + (14 × 2) = 140 + 28 = 168.",
       explanation: `${a} × ${bT} = ${a * bT}, plus ${a} × ${bO} = ${a * bO}, totaling ${ans}.`,
     });
   }
@@ -438,7 +438,7 @@
         simpleVisualSvg: V.picSharePlates(total, groups, 0),
         options: nearbyIntOptions(perGroup, 3, false),
         answerText: perGroup,
-        hint: `Look at how many dots are inside ONE green box.`,
+        hint: "Example: 6 ÷ 2 shares 6 dots into 2 equal groups, giving 3 dots in each group!",
         explanation: `${total} shared equally into ${groups} groups gives ${perGroup} in each group.`,
       });
     }
@@ -456,7 +456,7 @@
         simpleVisualSvg: V.picSharePlates(total, d, 0),
         options: nearbyIntOptions(q, 3, false),
         answerText: q,
-        hint: `Think backwards: ${d} × ? = ${total}.`,
+        hint: "Example: for 15 ÷ 3, think backwards: 3 × ? = 15. Since 3 × 5 = 15, the answer is 5!",
         explanation: `${total} ÷ ${d} = ${q} because ${d} × ${q} = ${total}.`,
       });
     }
@@ -473,7 +473,7 @@
         simpleVisualSvg: V.picSharePlates(total, d, 0),
         options: nearbyIntOptions(q, 4, false),
         answerText: q,
-        hint: `Ask yourself: what number times ${d} equals ${total}?`,
+        hint: "Example: for 24 ÷ 6, ask '6 times what makes 24?' Because 6 × 4 = 24, the answer is 4!",
         explanation: `${total} ÷ ${d} = ${q} because ${d} × ${q} = ${total}.`,
       });
     }
@@ -499,7 +499,7 @@
             return rr === 0 ? `${rq}` : `${rq} R ${rr}`;
           }),
           answerText: ans,
-          hint: `${d} × ${q} = ${d * q}. How much is left over to reach ${total}?`,
+          hint: "Example: for 14 ÷ 4, 4 × 3 = 12 (closest without going over), leaving 14 − 12 = 2 left over → 3 R 2.",
           explanation: `${d} fits into ${total} a total of ${q} times (${d * q}), leaving a remainder of ${r}. Answer: ${ans}.`,
         });
       }
@@ -518,7 +518,7 @@
           return v > 0 ? v : null;
         }),
         answerText: q,
-        hint: `Split ${total} into friendly multiples of ${d}: try ${d * 10} first.`,
+        hint: "Example: for 84 ÷ 4, split 84 into 80 + 4: (80 ÷ 4) + (4 ÷ 4) = 20 + 1 = 21.",
         explanation: `${d} × ${q} = ${total}, so ${total} ÷ ${d} = ${q}.`,
       });
     }
@@ -540,7 +540,7 @@
           return v > 0 ? (v / 10).toFixed(1) : null;
         }),
         answerText: ansStr,
-        hint: `Divide ${d * q10} by ${d}, then shift the decimal 1 place left.`,
+        hint: "Example: for 6.4 ÷ 2, divide 64 ÷ 2 = 32, then move the dot 1 place left → 3.2.",
         explanation: `${dividendStr} ÷ ${d} = ${ansStr} because ${ansStr} × ${d} = ${dividendStr}.`,
       });
     }
@@ -559,7 +559,7 @@
         return v > 0 ? v : null;
       }),
       answerText: q,
-      hint: `Estimate: ${d} × 10 = ${d * 10}, ${d} × 20 = ${d * 20}.`,
+      hint: "Example: for 180 ÷ 12, use friendly chunks: 12 × 10 = 120 leaves 60, and 12 × 5 = 60 → 10 + 5 = 15.",
       explanation: `${d} × ${q} = ${total}, so ${total} ÷ ${d} = ${q}.`,
     });
   }
@@ -586,7 +586,7 @@
           return `${n}/${d}`;
         }),
         answerText: ans,
-        hint: `Count the purple pieces (${num}) out of all equal pieces (${den}).`,
+        hint: "Example: if a pizza has 4 equal slices and 1 is colored, the fraction is 1/4 (colored on top, ALL slices on bottom).",
         explanation: `${num} out of ${den} equal parts are shaded, so the fraction is ${ans}.`,
       });
     }
@@ -611,7 +611,7 @@
             return `${n}/${d}`;
           }),
           answerText: ans,
-          hint: `Keep the bottom number ${den}, and add ${a} + ${b}.`,
+          hint: "Example: for 1/5 + 2/5, keep the bottom as 5 and add only the tops: (1 + 2)/5 = 3/5.",
           explanation: `${a}/${den} + ${b}/${den} = (${a}+${b})/${den} = ${ans}.`,
         });
       }
@@ -632,7 +632,7 @@
           return `${n}/${d}`;
         }),
         answerText: ans,
-        hint: `Count total slices (${den}) for the bottom number.`,
+        hint: "Example: a bar cut into 3 equal pieces with 2 shaded is 2/3 (shaded ÷ total pieces).",
         explanation: `${num} shaded slices out of ${den} total equals ${ans}.`,
       });
     }
@@ -657,7 +657,7 @@
           simpleVisualSvg: `<div class="pic-stack">${V.picPizza(n1, d1, 108)}<div class="pic-row-eq">${V.picChocolateBar(n1, d1, "#7c3aed", `${n1}/${d1}`)}<span class="pic-op">?</span>${V.picChocolateBar(n2, d2, "#06b6d4", `${n2}/${d2}`)}</div></div>`,
           options: ["<", "=", ">", "Cannot tell"],
           answerText: ans,
-          hint: "Compare the shaded area of both circles!",
+          hint: "Example: 1/2 (half a circle) is bigger than 1/4 (a quarter circle), so 1/2 > 1/4. '<' means smaller, '>' means bigger!",
           explanation: `${n1}/${d1} ≈ ${(v1 * 100).toFixed(0)}% and ${n2}/${d2} ≈ ${(v2 * 100).toFixed(0)}%, so ${n1}/${d1} ${ans} ${n2}/${d2}.`,
         });
       }
@@ -678,7 +678,7 @@
         simpleVisualSvg: `${V.picPizza(a, den, 114)}<span class="pic-op">${isAdd ? "+" : "−"}</span>${V.picPizza(b, den, 114)}<span class="pic-op">= ?</span>`,
         options: U.uniqueNumericOptions(ans, 4, () => `${U.randInt(1, den)}/${U.pick([den, den + 2])}`),
         answerText: ans,
-        hint: `Compute ${a} ${isAdd ? "+" : "−"} ${b} for the numerator.`,
+        hint: "Example: for 5/8 − 2/8, keep the bottom number (8) the same and subtract the tops: (5 − 2)/8 = 3/8.",
         explanation: `${a}/${den} ${isAdd ? "+" : "−"} ${b}/${den} = ${resN}/${den}.`,
       });
     }
@@ -700,7 +700,7 @@
           simpleVisualSvg: `${V.picPizza(bn, bd, 128)}<span class="pic-op">=</span>${V.picPizza(bn, bd, 128, mult)}`,
           options: nearbyIntOptions(ans, 3, false).map(String),
           answerText: ans,
-          hint: `${bd} × ${mult} = ${targetDen}, so multiply the top by ${mult} too!`,
+          hint: "Example: for 1/2 = ?/6, since 2 × 3 = 6, multiply the top by 3 too: 1 × 3 = 3 → 3/6.",
           explanation: `Multiply top and bottom by ${mult}: (${bn}×${mult})/(${bd}×${mult}) = ${ans}/${targetDen}.`,
         });
       }
@@ -719,7 +719,7 @@
         simpleVisualSvg: V.picFracOfWhole(num, den, whole),
         options: nearbyIntOptions(ans, 5, false),
         answerText: ans,
-        hint: `First find 1/${den} of ${whole} (${whole} ÷ ${den} = ${mult}), then multiply by ${num}.`,
+        hint: "Example: for 2/3 of 12, divide by the bottom first (12 ÷ 3 = 4), then multiply by the top (4 × 2 = 8).",
         explanation: `${whole} ÷ ${den} = ${mult}, and ${mult} × ${num} = ${ans}.`,
       });
     }
@@ -749,7 +749,7 @@
           return sd === 1 ? String(sn) : `${sn}/${sd}`;
         }),
         answerText: ans,
-        hint: `Common denominator is ${cd}: rewrite as ${a1}/${cd} ${isAdd ? "+" : "−"} ${a2}/${cd}.`,
+        hint: "Example: for 1/2 + 1/3, find a common bottom (6): 3/6 + 2/6 = 5/6. Simplify if top and bottom share a factor!",
         explanation: `${a1}/${cd} ${isAdd ? "+" : "−"} ${a2}/${cd} = ${resN}/${cd}${ans !== `${resN}/${cd}` ? ` = ${ans}` : ""}.`,
       });
     }
@@ -773,7 +773,7 @@
         return rd > 0 ? U.fracText(rn, rd) : null;
       }),
       answerText: ans,
-      hint: `Top: ${n1} × ${n2} = ${n1 * n2}. Bottom: ${d1} × ${d2} = ${d1 * d2}.`,
+      hint: "Example: for 2/3 × 1/4, multiply tops (2×1=2) and bottoms (3×4=12) → 2/12, then simplify to 1/6.",
       explanation: `(${n1}×${n2})/(${d1}×${d2}) = ${n1 * n2}/${d1 * d2}${ans !== `${n1 * n2}/${d1 * d2}` ? ` = ${ans}` : ""}.`,
     });
   }
@@ -817,7 +817,7 @@
         simpleVisualSvg: `${V.marbleBag(items)}${V.picLikelihoodMeter(scenario === "certain" ? 5 : scenario === "possible" ? 2 : 0, scenario === "certain" ? "●●●●●" : scenario === "possible" ? "●●○○○" : "○○○○○")}`,
         options: ["Certain", "Possible", "Impossible", "Equally likely"],
         answerText: ans,
-        hint: "Look inside the bag! Are ALL marbles Red, SOME Red, or NONE Red?",
+        hint: "Example: a bag with ONLY blue marbles makes picking blue Certain; ZERO blue makes it Impossible; a mix makes it Possible.",
         explanation: exp,
       });
     }
@@ -858,7 +858,7 @@
         simpleVisualSvg: `${V.marbleBag(items)}${V.picMarbleTowers(rCnt, bCnt)}`,
         options: ["More likely", "Less likely", "Equally likely", "Impossible"],
         answerText: ans,
-        hint: `Compare the count of ${cA.name} marbles to ${cB.name} marbles.`,
+        hint: "Example: 4 red vs 1 blue means red is More likely; 1 red vs 4 blue means Less likely; 3 vs 3 is Equally likely!",
         explanation: exp,
       });
     }
@@ -888,7 +888,7 @@
             return U.fracText(k, n + U.pick([0, 2]));
           }),
           answerText: ans,
-          hint: `Count the ★ slices (${targetCount}) over total equal slices (${n}).`,
+          hint: "Example: if a 4-slice wheel has 2 green slices, P(green) = 2/4, which simplifies to 1/2.",
           explanation: `There are ${targetCount} ★ slices out of ${n} total slices: ${targetCount}/${n}${ans !== `${targetCount}/${n}` ? ` = ${ans}` : ""}.`,
         });
       }
@@ -915,7 +915,7 @@
         simpleVisualSvg: `${bagSvg}${V.picMarbleFraction("#ef4444", r, bagItems)}`,
         options: U.uniqueNumericOptions(ans, 4, () => U.fracText(U.randInt(1, total - 1), total)),
         answerText: ans,
-        hint: `Red marbles = ${r}. Total marbles = ${r} + ${b} + ${g} = ${total}.`,
+        hint: "Example: in a bag of 2 red + 3 blue (5 total), P(red) = favorable ÷ total = 2/5.",
         explanation: `P(Red) = ${r}/${total}${ans !== `${r}/${total}` ? ` = ${ans}` : ""}.`,
       });
     }
@@ -923,10 +923,10 @@
     if (grade === 4) {
       if (Math.random() < 0.5) {
         const scenarios = [
-          { q: "Rolling an even number on a standard 6-sided die?", faces: [2, 4, 6], fav: 3, tot: 6, hint: "Even numbers are 2, 4, and 6." },
-          { q: "Rolling a number greater than 4 on a 6-sided die?", faces: [5, 6], fav: 2, tot: 6, hint: "Numbers greater than 4 are 5 and 6." },
-          { q: "Rolling a 5 on a standard 6-sided die?", faces: [5], fav: 1, tot: 6, hint: "Only one side shows 5." },
-          { q: "Rolling a number less than 5 on a 6-sided die?", faces: [1, 2, 3, 4], fav: 4, tot: 6, hint: "Numbers less than 5 are 1, 2, 3, and 4." },
+          { q: "Rolling an even number on a standard 6-sided die?", faces: [2, 4, 6], fav: 3, tot: 6, hint: "Example: P(odd) uses the 3 odd faces (1, 3, 5) out of 6 → 3/6 = 1/2. Try counting the even faces here!" },
+          { q: "Rolling a number greater than 4 on a 6-sided die?", faces: [5, 6], fav: 2, tot: 6, hint: "Example: rolling < 3 has 2 faces (1, 2) out of 6 → 2/6 = 1/3. Count the faces strictly bigger than 4!" },
+          { q: "Rolling a 5 on a standard 6-sided die?", faces: [5], fav: 1, tot: 6, hint: "Example: P(rolling a 2) = 1 matching side ÷ 6 total sides = 1/6." },
+          { q: "Rolling a number less than 5 on a 6-sided die?", faces: [1, 2, 3, 4], fav: 4, tot: 6, hint: "Example: rolling > 2 has 4 faces (3, 4, 5, 6) out of 6 → 4/6 = 2/3. Count the faces smaller than 5!" },
         ];
         const s = U.pick(scenarios);
         const ans = U.fracText(s.fav, s.tot);
@@ -967,7 +967,7 @@
         simpleVisualSvg: `${bagSvg}${V.picMarbleFraction(notRedHex, b + g, bagItems)}`,
         options: U.uniqueNumericOptions(ans, 4, () => U.fracText(U.randInt(1, total - 1), total)),
         answerText: ans,
-        hint: `Count Blue + Green (${b} + ${g} = ${b + g}) out of ${total} total.`,
+        hint: "Example: in a bag of 1 gold, 2 pink, 2 green (5 total), P(NOT gold) = (2+2)/5 = 4/5.",
         explanation: `Not Red = ${b + g}/${total}${ans !== `${b + g}/${total}` ? ` = ${ans}` : ""}.`,
       });
     }
@@ -979,7 +979,7 @@
         svg: V.picCoinGrid([0]),
         ans: "1/4",
         opts: ["1/4", "1/2", "1/3", "3/4"],
-        hint: "List all outcomes: HH, HT, TH, TT.",
+        hint: "Example: for two separate events, multiply their chances — e.g. rolling a 6 then flipping a 3-color spinner = 1/6 × 1/3 = 1/18.",
         exp: "Only 1 out of 4 equally likely outcomes is HH: P = 1/2 × 1/2 = 1/4.",
       },
       {
@@ -987,7 +987,7 @@
         svg: V.picCoinGrid([1, 2]),
         ans: "1/2",
         opts: ["1/2", "1/4", "3/4", "2/3"],
-        hint: "Check HH, HT, TH, TT — how many have exactly one H?",
+        hint: "Example: with 2 coins there are 4 equally likely pairs (4 total outcomes). Count how many match, then simplify!",
         exp: "HT and TH both work: 2 out of 4 = 1/2.",
       },
       {
@@ -995,7 +995,7 @@
         svg: `<div class="pic-row-eq">${V.picCoinGrid([0])}<span class="pic-op">×</span>${V.picDieFaces([6])}</div>`,
         ans: "1/12",
         opts: ["1/12", "1/6", "1/8", "1/3"],
-        hint: "Multiply the two probabilities: 1/2 × 1/6.",
+        hint: "Example: for two independent events, multiply P(first) × P(second) — e.g. 1/2 × 1/5 = 1/10.",
         exp: "Independent events multiply: 1/2 × 1/6 = 1/12.",
       },
       {
@@ -1003,7 +1003,7 @@
         svg: V.picRainSunBar(3, 10),
         ans: "7/10",
         opts: ["7/10", "3/10", "6/10", "1/10"],
-        hint: "Total probability always adds up to 1 (10/10).",
+        hint: "Example: if P(winning) = 2/5, then P(NOT winning) = 5/5 − 2/5 = 3/5 because both add up to 1!",
         exp: "1 − 3/10 = 10/10 − 3/10 = 7/10.",
       },
       {
@@ -1011,7 +1011,7 @@
         svg: V.picFracMulGrid(1, 4, 1, 2),
         ans: "1/8",
         opts: ["1/8", "1/4", "1/6", "3/8"],
-        hint: "P(Red) = 1/4 and P(Tails) = 1/2. Multiply them!",
+        hint: "Example: if a spinner gives P(blue) = 1/3 and a coin gives P(H) = 1/2, both together = 1/3 × 1/2 = 1/6.",
         exp: "1/4 × 1/2 = 1/8.",
       },
     ];
@@ -1048,7 +1048,7 @@
         simpleVisualSvg: `${V.ratioTiles(a, b, "#ef4444", "#3b82f6", "🟥", "🟦")}`,
         options: U.uniqueNumericOptions(ans, 4, () => `${U.randInt(1, 6)} to ${U.randInt(1, 6)}`),
         answerText: ans,
-        hint: `Count the red squares (${a}) first, then the blue squares (${b}).`,
+        hint: "Example: 2 yellow tiles and 3 green tiles is written as '2 to 3' — first color goes first!",
         explanation: `There are ${a} Red tiles and ${b} Blue tiles, so the ratio is ${ans}.`,
       });
     }
@@ -1067,7 +1067,7 @@
         simpleVisualSvg: `${V.ratioTiles(a, b, "#ec4899", "#14b8a6", "🩷", "🩵")}`,
         options: U.uniqueNumericOptions(ans, 4, () => `${U.randInt(1, 7)} : ${U.randInt(1, 7)}`),
         answerText: ans,
-        hint: "Order matters! Put Pink before the colon (:) and Teal after.",
+        hint: "Example: 3 stars and 5 moons is written '3 : 5' (stars first, colon, then moons).",
         explanation: `Pink = ${a}, Teal = ${b}, so Pink : Teal is ${ans}.`,
       });
     }
@@ -1086,7 +1086,7 @@
         simpleVisualSvg: V.picSmoothieScale(a, b, mult),
         options: nearbyIntOptions(ans, 4, false),
         answerText: ans,
-        hint: `Bananas were multiplied by ${mult} (${a} × ${mult} = ${a * mult}). Multiply berries by ${mult} too!`,
+        hint: "Example: if 1 cup needs 2 spoons, then 3 cups (×3) need 2 × 3 = 6 spoons! Multiply both sides by the same number.",
         explanation: `Multiply both parts by ${mult}: ${b} × ${mult} = ${ans} berries.`,
       });
     }
@@ -1114,7 +1114,7 @@
             return `${xa} : ${xb}`;
           }),
           answerText: ans,
-          hint: `Divide both ${a} and ${b} by their greatest common factor (${k}).`,
+          hint: "Example: to simplify 6 : 9, divide both numbers by their biggest shared factor (3) → 2 : 3.",
           explanation: `${a} ÷ ${k} = ${sa} and ${b} ÷ ${k} = ${sb}, so simplest form is ${ans}.`,
         });
       }
@@ -1132,7 +1132,7 @@
         simpleVisualSvg: V.picRatioArrow(sa, sb, `×${k}`, sa * k, "?"),
         options: nearbyIntOptions(ans, 5, false),
         answerText: ans,
-        hint: `${sa} × ${k} = ${sa * k}. Do the same to ${sb}!`,
+        hint: "Example: for 2 : 3 = 8 : ?, notice 2 × 4 = 8, so multiply the second number by 4 too: 3 × 4 = 12.",
         explanation: `Multiply both sides by ${k}: ${sa * k} : ${ans}.`,
       });
     }
@@ -1152,7 +1152,7 @@
         simpleVisualSvg: V.picNotebookCoins(qty1, cost1, unitCost, qty2),
         options: nearbyIntOptions(ans, 8, false).map((v) => `$${v}`),
         answerText: `$${ans}`,
-        hint: `Find the price of 1 notebook first: $${cost1} ÷ ${qty1} = $${unitCost}.`,
+        hint: "Example: if 2 pens cost $6, then 1 pen costs $6 ÷ 2 = $3, so 5 pens cost 5 × $3 = $15!",
         explanation: `Unit rate = $${unitCost} per notebook. For ${qty2} notebooks: ${qty2} × $${unitCost} = $${ans}.`,
       });
     }
@@ -1173,7 +1173,7 @@
       simpleVisualSvg: V.picRatioShare(s1, s2, total),
       options: nearbyIntOptions(ans, 6, false),
       answerText: ans,
-      hint: `Total equal parts = ${s1} + ${s2} = ${parts}. One part = ${total} ÷ ${parts} = ${each}.`,
+      hint: "Example: share 12 coins in ratio 1 : 2 → 1 + 2 = 3 parts. Each part = 12 ÷ 3 = 4, so the first share (1 part) is 4!",
       explanation: `Each part is ${each} stickers. The first share (${s1} parts) is ${s1} × ${each} = ${ans}.`,
     });
   }
@@ -1209,7 +1209,7 @@
         simpleVisualSvg: V.picApples(a, b),
         options: nearbyIntOptions(ans, 3, false),
         answerText: ans,
-        hint: `Start at ${a} and count up ${b}.`,
+        hint: "Example: for 2 + 1, count 1 forward from 2 → 3!",
         explanation: `${a} + ${b} = ${ans}.`,
       });
     }
@@ -1226,7 +1226,7 @@
         simpleVisualSvg: V.picBalloonsSub(a, b),
         options: nearbyIntOptions(ans, 3, false),
         answerText: ans,
-        hint: `Start at ${a} and count back ${b}.`,
+        hint: "Example: for 5 − 2, start at 5 and hop back 2 (4, 3) → 3!",
         explanation: `${a} − ${b} = ${ans}.`,
       });
     }
@@ -1243,7 +1243,7 @@
         simpleVisualSvg: V.picCookieTrays(rows, cols),
         options: nearbyIntOptions(ans, 3, false),
         answerText: ans,
-        hint: `Count all the dots in ${rows} row${rows === 1 ? "" : "s"}.`,
+        hint: "Example: 2 rows of 2 cookies is 2 + 2 = 4 cookies total!",
         explanation: `${rows} × ${cols} = ${ans}.`,
       });
     }
@@ -1259,7 +1259,7 @@
         simpleVisualSvg: V.picSharePlates(total, 2, 0),
         options: nearbyIntOptions(per, 3, false),
         answerText: per,
-        hint: "Count how many are inside 1 box!",
+        hint: "Example: 4 ÷ 2 splits 4 stars fairly onto 2 plates, so each plate gets 2 stars!",
         explanation: `${total} ÷ 2 = ${per}.`,
       });
     }
@@ -1282,7 +1282,7 @@
         simpleVisualSvg: V.picDecimalBars(Math.round(a100 / 10), Math.round(b100 / 10), "+"),
         options: U.uniqueNumericOptions(ansStr, 4, () => ((a100 + b100 + U.pick([-100, -10, -1, 1, 10, 100])) / 100).toFixed(2)),
         answerText: ansStr,
-        hint: `Add hundredths first (${a100 % 10} + ${b100 % 10}), then tenths, then ones.`,
+        hint: "Example: for 1.25 + 2.13, line up the dots: hundredths (5+3=8), tenths (2+1=3), ones (1+2=3) → 3.38.",
         explanation: `${aStr} + ${bStr} = ${ansStr}.`,
       });
     }
@@ -1303,7 +1303,7 @@
           return v > 0 ? (v / 100).toFixed(2) : null;
         }),
         answerText: ansStr,
-        hint: `Think of ${a100} hundredths − ${b100} hundredths.`,
+        hint: "Example: for 4.50 − 1.25, think 450 − 125 = 325 hundredths → 3.25!",
         explanation: `${aStr} − ${bStr} = ${ansStr}.`,
       });
     }
@@ -1319,7 +1319,7 @@
         simpleVisualSvg: V.picAreaModel(Math.floor(a / 10) * 10, a % 10, Math.floor(b / 10) * 10, b % 10),
         options: U.uniqueNumericOptions(ans, 4, () => ans + U.pick([-a, a, -b, b, -10, 10, 100, -100])),
         answerText: ans,
-        hint: `Break into 4 products: tens×tens, tens×ones, ones×tens, ones×ones.`,
+        hint: "Example: for 23 × 14, split into 4 small boxes: (20×10)+(20×4)+(3×10)+(3×4) = 200+80+30+12 = 322.",
         explanation: `${a} × ${b} = ${ans}.`,
       });
     }
@@ -1338,7 +1338,7 @@
           return v > 0 ? v : null;
         }),
         answerText: q,
-        hint: `Estimate first: ${d} × 20 = ${d * 20}, ${d} × 30 = ${d * 30}.`,
+        hint: "Example: for 288 ÷ 12, subtract friendly multiples: 12 × 20 = 240 leaves 48, and 12 × 4 = 48 → 20 + 4 = 24.",
         explanation: `${d} × ${q} = ${total}, so ${total} ÷ ${d} = ${q}.`,
       });
     }
@@ -1361,7 +1361,7 @@
         simpleVisualSvg: `<div class="pic-stack">${V.picChocolateBar(Math.min(a1, cd), cd, "#7c3aed", `${a1}/${cd}`)}<span class="pic-op">${isAdd ? "+" : "−"}</span>${V.picChocolateBar(Math.min(a2, cd), cd, "#06b6d4", `${a2}/${cd}`)}</div>`,
         options: U.uniqueNumericOptions(ans, 4, () => U.fracText(Math.max(1, resN + U.pick([-3, -2, -1, 1, 2, 3])), cd)),
         answerText: ans,
-        hint: `Use common denominator ${cd}: ${a1}/${cd} ${isAdd ? "+" : "−"} ${a2}/${cd}.`,
+        hint: "Example: for 1/4 + 1/6, use common bottom 12: 3/12 + 2/12 = 5/12, then simplify if needed.",
         explanation: `${a1}/${cd} ${isAdd ? "+" : "−"} ${a2}/${cd} = ${resN}/${cd}${ans !== `${resN}/${cd}` ? ` = ${ans}` : ""}.`,
       });
     }

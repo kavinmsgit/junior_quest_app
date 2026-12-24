@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body>
   <!-- Layered Scenic Math Background (non-interactive, theme-reactive) -->
@@ -253,6 +253,7 @@
       <!-- Slim Top Progress Header -->
       <div class="lesson-topbar">
         <button class="lesson-close-btn" id="quizQuitBtn" type="button" aria-label="Exit lesson">✕</button>
+        <span class="lesson-grade-badge" id="lessonGradeBadge">Grade 1</span>
         <div class="duo-progress-track">
           <div class="duo-progress-fill" id="quizProgressFill" style="width: 0%">
             <span class="duo-progress-shine"></span>
@@ -261,6 +262,7 @@
           <span class="tier-divider d2" id="tierDiv2" aria-hidden="true"></span>
         </div>
         <span class="q-counter" id="quizCounter">1/30</span>
+        <span class="q-timer hidden" id="quizTimer" title="Time left for this question">⏱ 1:30</span>
         <button class="lesson-hearts" id="lessonHearts" type="button" title="Hearts (refills 1 every hour)">
           <span class="heart-ico">❤️</span>
           <span id="lessonHeartCount">5/5</span>
@@ -273,51 +275,71 @@
         <strong id="levelUpText">Level Up! MEDIUM Unlocked!</strong>
       </div>
 
-      <!-- Main Question Stage -->
-      <div class="lesson-stage">
-        <div class="lesson-head-row">
-          <span class="q-diff-badge diff-easy" id="qDiffBadge">🟢 Easy</span>
-          <span class="q-badge" id="qTopicBadge">Addition</span>
-          <span class="q-mode-pill" id="qModePill">Tap to answer</span>
-          <span class="q-simple-badge hidden" id="qSimpleBadge">🖼️ Pictorial</span>
-          <span class="q-retry-badge hidden" id="qRetryBadge">🔄 Try again!</span>
-          <span class="q-streak-badge hidden" id="qStreakBadge">🔥 3 streak!</span>
-        </div>
+      <!-- History Review Banner (when viewing a previously answered question) -->
+      <div class="review-mode-banner hidden" id="reviewModeBanner" role="status">
+        <span id="reviewModeLabel">👀 Viewing Previous Question #1</span>
+        <button class="duo-btn duo-btn-blue sm-btn" id="returnToCurrentBtn" type="button">Back to Current →</button>
+      </div>
 
-        <!-- Live Duolingo-style Character + Speech Bubble -->
-        <div class="lesson-buddy-row" id="lessonBuddyRow">
-          <button class="lesson-buddy-btn" id="lessonBuddyBtn" type="button" title="Tap for a cheer!" aria-label="Tap buddy for a cheer">
-            <span id="lessonBuddySvg"></span>
-          </button>
-          <div class="speech-bubble" id="lessonBuddyBubble">
-            <span id="lessonBuddyLine">You got this!</span>
+      <!-- Main Question Stage (centered vertically & horizontally) -->
+      <div class="lesson-stage" id="lessonStage">
+        <div class="lesson-stage-inner">
+          <div class="lesson-head-row">
+            <span class="q-diff-badge diff-easy" id="qDiffBadge">🟢 Easy</span>
+            <span class="q-badge" id="qTopicBadge">Addition</span>
+            <span class="q-mode-pill" id="qModePill">Tap to answer</span>
+            <span class="q-simple-badge hidden" id="qSimpleBadge">🖼️ Pictorial</span>
+            <span class="q-retry-badge hidden" id="qRetryBadge">🔄 Try again!</span>
+            <span class="q-streak-badge hidden" id="qStreakBadge">🔥 3 streak!</span>
           </div>
+
+          <!-- Live Duolingo-style Character + Speech Bubble -->
+          <div class="lesson-buddy-row" id="lessonBuddyRow">
+            <button class="lesson-buddy-btn" id="lessonBuddyBtn" type="button" title="Tap for a cheer!" aria-label="Tap buddy for a cheer">
+              <span id="lessonBuddySvg"></span>
+            </button>
+            <div class="speech-bubble" id="lessonBuddyBubble">
+              <span id="lessonBuddyLine">You got this!</span>
+            </div>
+          </div>
+
+          <h2 class="lesson-prompt" id="questionPrompt">4 + 3 = ?</h2>
+          <p class="lesson-subprompt hidden" id="questionSubprompt"></p>
+
+          <!-- Big Visual / Illustration Area -->
+          <div class="question-visual hidden" id="questionVisual"></div>
+
+          <!-- Dynamic Interactive Answer Area -->
+          <div class="interactive-area" id="interactiveArea">
+            <!-- Populated per interactiveType: choice | shade | build | type | tiles -->
+          </div>
+
+          <!-- Previous Answer Summary Card (shown only in history review mode) -->
+          <div class="history-review-card hidden" id="historyReviewCard"></div>
+
+          <!-- Inline Hint Box -->
+          <div class="hint-box hidden" id="hintBox"></div>
         </div>
-
-        <h2 class="lesson-prompt" id="questionPrompt">4 + 3 = ?</h2>
-        <p class="lesson-subprompt hidden" id="questionSubprompt"></p>
-
-        <!-- Big Visual / Illustration Area -->
-        <div class="question-visual hidden" id="questionVisual"></div>
-
-        <!-- Dynamic Interactive Answer Area -->
-        <div class="interactive-area" id="interactiveArea">
-          <!-- Populated per interactiveType: choice | shade | build | type | tiles -->
-        </div>
-
-        <!-- Inline Hint Box -->
-        <div class="hint-box hidden" id="hintBox"></div>
       </div>
 
       <!-- Sticky Bottom Duolingo CHECK / CONTINUE Drawer -->
       <footer class="lesson-drawer" id="lessonDrawer">
         <div class="drawer-inner" id="drawerIdle">
           <div class="drawer-tools">
-            <button class="duo-btn duo-btn-blue guide-big-btn" id="quizStudyBtn" type="button" title="Open Guidebook">📖 GUIDE</button>
-            <button class="duo-btn duo-btn-outline sm-btn" id="simplifyBtn" type="button" aria-pressed="false">🖼️ Pictorial</button>
-            <button class="duo-btn duo-btn-outline sm-btn" id="hintBtn" type="button">💡 Hint</button>
+            <button class="duo-btn duo-btn-outline sm-btn" id="prevQuestionBtn" type="button" title="View previously answered question" disabled>← Prev</button>
+            <button class="duo-btn duo-btn-blue guide-big-btn" id="quizStudyBtn" type="button" title="Open Guidebook (Shortcut: G)">📖 GUIDE <kbd class="kbd-hint">G</kbd></button>
+            <button class="duo-btn duo-btn-outline sm-btn" id="simplifyBtn" type="button" aria-pressed="false" title="Toggle Pictorial View (Shortcut: P)">🖼️ Pictorial <kbd class="kbd-hint">P</kbd></button>
+            <button class="duo-btn duo-btn-outline sm-btn" id="hintBtn" type="button" title="Show Hint Example (Shortcut: H)">💡 Hint <kbd class="kbd-hint">H</kbd></button>
           </div>
           <button class="duo-btn duo-btn-green check-btn" id="checkBtn" type="button" disabled>CHECK</button>
+        </div>
+
+        <div class="drawer-inner drawer-review hidden" id="drawerReview">
+          <div class="drawer-tools">
+            <button class="duo-btn duo-btn-outline sm-btn" id="reviewPrevBtn" type="button">← Older</button>
+            <button class="duo-btn duo-btn-outline sm-btn" id="reviewNextBtn" type="button">Newer →</button>
+          </div>
+          <button class="duo-btn duo-btn-blue check-btn" id="reviewReturnBtn" type="button">BACK TO CURRENT →</button>
         </div>
 
         <div class="drawer-inner drawer-feedback hidden" id="drawerFeedback" role="status" aria-live="polite">
@@ -373,6 +395,7 @@
     <section id="view-progress" class="view" aria-label="Progress">
       <div class="subpage-bar">
         <button class="duo-btn duo-btn-outline sm-btn" id="progressBackBtn" type="button">← Back</button>
+        <div class="subpage-grade-badge" id="progressGradeBadge">Grade 1</div>
         <button class="duo-btn duo-btn-red sm-btn" id="resetProgressBtn" type="button">Reset Stats</button>
       </div>
 
@@ -492,6 +515,29 @@
         </select>
       </div>
 
+      <div class="modal-field">
+        <span class="field-label">Question Time Bound</span>
+        <div class="timer-setting-row">
+          <button class="toggle-pill" id="timerToggleBtn" type="button" aria-pressed="false">OFF</button>
+          <select id="timerDurationSelect" class="festival-select timer-dur-select" aria-label="Time per question">
+            <option value="30">30 sec</option>
+            <option value="60">1 min</option>
+            <option value="90" selected>1 min 30 sec</option>
+            <option value="120">2 min</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <span class="field-label">Accessibility • Text Size</span>
+        <div class="font-size-picker" role="group" aria-label="Adjust font size">
+          <button class="font-chip" data-size="sm" type="button">A−</button>
+          <button class="font-chip active" data-size="md" type="button">A</button>
+          <button class="font-chip" data-size="lg" type="button">A+</button>
+          <button class="font-chip" data-size="xl" type="button">A++</button>
+        </div>
+      </div>
+
       <div class="modal-footer">
         <button class="duo-btn duo-btn-green full-btn" id="saveSettingsBtn" type="button">SAVE</button>
       </div>
@@ -500,12 +546,12 @@
 
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="js/utils.js?v=14"></script>
-  <script src="js/visuals.js?v=14"></script>
-  <script src="js/characters.js?v=14"></script>
-  <script src="js/festivals.js?v=14"></script>
-  <script src="js/questions.js?v=14"></script>
-  <script src="js/lessons.js?v=14"></script>
-  <script src="js/app.js?v=16"></script>
+  <script src="js/utils.js?v=17"></script>
+  <script src="js/visuals.js?v=17"></script>
+  <script src="js/characters.js?v=17"></script>
+  <script src="js/festivals.js?v=17"></script>
+  <script src="js/questions.js?v=17"></script>
+  <script src="js/lessons.js?v=17"></script>
+  <script src="js/app.js?v=20"></script>
 </body>
 </html>
