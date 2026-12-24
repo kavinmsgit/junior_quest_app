@@ -36,7 +36,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body>
   <!-- Layered Scenic Math Background (non-interactive, theme-reactive) -->
@@ -104,40 +104,44 @@
     </button>
 
     <div class="topbar-actions">
-      <button class="stat-pill xp-pill" id="xpGoalBtn" type="button" title="Daily XP Goal">
-        <span class="stat-icon">⚡</span>
-        <span id="statXP">0</span>
-      </button>
-      <div class="stat-pill streak-pill" title="Current Streak">
-        <span class="stat-icon">🔥</span>
-        <span id="statStreak">0</span>
+      <div class="topbar-stats">
+        <button class="stat-pill xp-pill" id="xpGoalBtn" type="button" title="Daily XP Goal">
+          <span class="stat-icon">⚡</span>
+          <span id="statXP">0</span>
+        </button>
+        <div class="stat-pill streak-pill" title="Current Streak">
+          <span class="stat-icon">🔥</span>
+          <span id="statStreak">0</span>
+        </div>
+        <button class="stat-pill heart-pill" id="heartsHeaderBtn" type="button" title="Hearts">
+          <span class="stat-icon">❤️</span>
+          <span id="statHearts">5/5</span>
+        </button>
       </div>
-      <button class="stat-pill heart-pill" id="heartsHeaderBtn" type="button" title="Hearts">
-        <span class="stat-icon">❤️</span>
-        <span id="statHearts">5/5</span>
-      </button>
-      <button class="icon-btn" id="progressBtn" type="button" title="My Progress" aria-label="View Progress">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 20V10M12 20V4M6 20v-6" />
-        </svg>
-      </button>
-      <button class="icon-btn" id="soundBtn" type="button" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
-        <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M11 5L6 9H2v6h4l5 4V5z" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-        </svg>
-        <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M11 5L6 9H2v6h4l5 4V5z" />
-          <line x1="23" y1="9" x2="17" y2="15" />
-          <line x1="17" y1="9" x2="23" y2="15" />
-        </svg>
-      </button>
-      <button class="icon-btn" id="settingsBtn" type="button" title="Settings" aria-label="Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
-      </button>
+      <div class="topbar-btns">
+        <button class="icon-btn" id="progressBtn" type="button" title="My Progress" aria-label="View Progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 20V10M12 20V4M6 20v-6" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="soundBtn" type="button" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -574,10 +578,10 @@
 
   <script src="js/utils.js?v=17"></script>
   <script src="js/visuals.js?v=17"></script>
-  <script src="js/characters.js?v=17"></script>
+  <script src="js/characters.js?v=21"></script>
   <script src="js/festivals.js?v=17"></script>
   <script src="js/questions.js?v=17"></script>
   <script src="js/lessons.js?v=17"></script>
-  <script src="js/app.js?v=20"></script>
+  <script src="js/app.js?v=21"></script>
 </body>
 </html>

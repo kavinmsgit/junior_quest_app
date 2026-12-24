@@ -83,6 +83,43 @@
     return CAST.find((b) => b.id === id) || CAST[0];
   }
 
+  function leoEyesSvg(mood) {
+    const lineCol = "#2c190e";
+    if (mood === "happy" || mood === "party") {
+      return `
+        <path d="M 33.2 46.5 Q 39 40.2 44.8 46.5" fill="none" stroke="${lineCol}" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M 55.2 46.5 Q 61 40.2 66.8 46.5" fill="none" stroke="${lineCol}" stroke-width="2.8" stroke-linecap="round"/>
+      `;
+    }
+    if (mood === "oops") {
+      return `
+        <path d="M 34.5 42.2 L 42 45.5 L 34.5 48.8" fill="none" stroke="${lineCol}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 65.5 42.2 L 58 45.5 L 65.5 48.8" fill="none" stroke="${lineCol}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+    }
+    const dx = mood === "think" ? 1.4 : 0;
+    const dy = mood === "think" ? -1.1 : 0;
+    return `
+      <!-- Soft natural white sclera -->
+      <ellipse cx="39" cy="45.5" rx="6.0" ry="5.5" fill="#fefefe" stroke="#c78a5d" stroke-width="0.9"/>
+      <ellipse cx="61" cy="45.5" rx="6.0" ry="5.5" fill="#fefefe" stroke="#c78a5d" stroke-width="0.9"/>
+      <!-- Warm dark-brown irises -->
+      <circle cx="${39 + dx}" cy="${45.9 + dy}" r="3.6" fill="#4a2c1a"/>
+      <circle cx="${61 + dx}" cy="${45.9 + dy}" r="3.6" fill="#4a2c1a"/>
+      <!-- Crisp dark pupils -->
+      <circle cx="${39 + dx}" cy="${45.9 + dy}" r="1.95" fill="#18100a"/>
+      <circle cx="${61 + dx}" cy="${45.9 + dy}" r="1.95" fill="#18100a"/>
+      <!-- Subtle glossy catchlights -->
+      <circle cx="${37.7 + dx}" cy="${44.5 + dy}" r="1.15" fill="#ffffff"/>
+      <circle cx="${59.7 + dx}" cy="${44.5 + dy}" r="1.15" fill="#ffffff"/>
+      <circle cx="${40.4 + dx}" cy="${47.3 + dy}" r="0.55" fill="#ffffff" opacity="0.8"/>
+      <circle cx="${62.4 + dx}" cy="${47.3 + dy}" r="0.55" fill="#ffffff" opacity="0.8"/>
+      <!-- Friendly upper lash lines -->
+      <path d="M 33.1 43.2 Q 39 38.8 44.9 43.2" fill="none" stroke="${lineCol}" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 55.1 43.2 Q 61 38.8 66.9 43.2" fill="none" stroke="${lineCol}" stroke-width="2.0" stroke-linecap="round"/>
+    `;
+  }
+
   function eyesSvg(mood, cxL, cxR, cy, color, blinkColor) {
     const col = color || "#1f2937";
     if (mood === "happy" || mood === "party") {
@@ -167,23 +204,26 @@
         <path d="M 76 38 Q 78 44 75 48" fill="#3b2314"/>
         <!-- Confident eyebrows -->
         ${m === "think"
-          ? `<path d="M 33 36 Q 39 33 44 36" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>
-             <path d="M 56 35 Q 61 30 67 34" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>`
+          ? `<path d="M 33 35.5 Q 39 32.8 44.5 35.2" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>
+             <path d="M 55.5 34 Q 61 29.5 67 33.5" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>`
           : m === "oops"
-          ? `<path d="M 33 36 L 44 34" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>
-             <path d="M 56 34 L 67 36" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>`
-          : `<path d="M 33 35 Q 39 32 45 35" fill="none" stroke="#3b2314" stroke-width="2.5" stroke-linecap="round"/>
-             <path d="M 55 35 Q 61 32 67 35" fill="none" stroke="#3b2314" stroke-width="2.5" stroke-linecap="round"/>`}
-        <!-- Expressive eyes -->
-        ${eyesSvg(m, 39, 61, 45, "#1f2937")}
+          ? `<path d="M 33 35.5 Q 38.5 36.5 44 33.5" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>
+             <path d="M 56 33.5 Q 61.5 36.5 67 35.5" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>`
+          : m === "happy" || m === "party"
+          ? `<path d="M 33 33.5 Q 39 30.2 45 33.5" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>
+             <path d="M 55 33.5 Q 61 30.2 67 33.5" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>`
+          : `<path d="M 33 34.5 Q 39 31.8 45 34.5" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>
+             <path d="M 55 34.5 Q 61 31.8 67 34.5" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/>`}
+        <!-- Natural expressive eyes (clean sclera + warm iris + catchlight) -->
+        ${leoEyesSvg(m)}
         <!-- Subtle nose & rosy cheeks -->
-        <path d="M 49 48 Q 52 52 48 53" fill="none" stroke="#c9885b" stroke-width="1.8" stroke-linecap="round"/>
-        <ellipse cx="32" cy="53" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.38"/>
-        <ellipse cx="68" cy="53" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.38"/>
+        <path d="M 49 49.5 Q 51.8 52.8 48.2 53.6" fill="none" stroke="#c9885b" stroke-width="1.7" stroke-linecap="round"/>
+        <ellipse cx="32" cy="53.5" rx="4.2" ry="2.3" fill="#fb7185" opacity="0.34"/>
+        <ellipse cx="68" cy="53.5" rx="4.2" ry="2.3" fill="#fb7185" opacity="0.34"/>
         <!-- Smile / expression -->
         ${m === "idle"
-          ? `<path d="M 41 57 Q 50 65 59 56" fill="#ffffff" stroke="#8b4513" stroke-width="2" stroke-linejoin="round"/>`
-          : mouthSvg(m, 50, 56, "#8b4513")}
+          ? `<path d="M 41.5 57.5 Q 50 64.5 58.5 56.8" fill="#ffffff" stroke="#8b4513" stroke-width="1.9" stroke-linejoin="round"/>`
+          : mouthSvg(m, 50, 56.5, "#8b4513")}
         ${partySparkles(m)}
       `;
     } else if (id === "blaze") {
