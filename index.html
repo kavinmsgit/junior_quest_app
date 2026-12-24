@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sunny">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Quest — Grades 1 to 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=16" />
+</head>
+<body>
+  <!-- Layered Scenic Math Background (non-interactive, theme-reactive) -->
+  <div class="scenic-bg" aria-hidden="true">
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    <div class="bg-dot-grid"></div>
+
+    <!-- Soft floating clouds (light themes) / moon & stars (night theme) -->
+    <div class="bg-sky-deco">
+      <span class="bg-cloud c1"></span>
+      <span class="bg-cloud c2"></span>
+      <span class="bg-cloud c3"></span>
+      <span class="bg-cloud c4"></span>
+      <span class="bg-moon"></span>
+      <span class="bg-star st1">✦</span>
+      <span class="bg-star st2">★</span>
+      <span class="bg-star st3">✦</span>
+      <span class="bg-star st4">·</span>
+      <span class="bg-star st5">★</span>
+      <span class="bg-star st6">✦</span>
+      <span class="bg-shooting ss1"></span>
+      <span class="bg-shooting ss2"></span>
+    </div>
+
+    <!-- Rising & drifting math doodles / bubbles -->
+    <div class="bg-doodles">
+      <span class="doodle d1">+</span>
+      <span class="doodle d2">×</span>
+      <span class="doodle d3">÷</span>
+      <span class="doodle d4">½</span>
+      <span class="doodle d5">−</span>
+      <span class="doodle d6">△</span>
+      <span class="doodle d7">=</span>
+      <span class="doodle d8">○</span>
+      <span class="doodle d9">★</span>
+      <span class="doodle d10">%</span>
+      <span class="doodle d11">π</span>
+      <span class="doodle d12">◇</span>
+    </div>
+
+    <!-- Seamlessly looping rolling hills / waves anchored at bottom -->
+    <div class="bg-hills-wrap">
+      <svg class="bg-hills hill-layer-back" viewBox="0 0 2880 220" preserveAspectRatio="none">
+        <path class="hill-back" d="M0,120 C240,45 480,175 720,120 C960,65 1200,175 1440,120 C1680,45 1920,175 2160,120 C2400,65 2640,175 2880,120 L2880,220 L0,220 Z" />
+      </svg>
+      <svg class="bg-hills hill-layer-front" viewBox="0 0 2880 220" preserveAspectRatio="none">
+        <path class="hill-front" d="M0,158 C240,105 480,205 720,158 C960,110 1200,205 1440,158 C1680,105 1920,205 2160,158 C2400,110 2640,205 2880,158 L2880,220 L0,220 Z" />
+      </svg>
+    </div>
+
+    <!-- Dynamic Festival Layer (Christmas, Diwali, Holi, New Year, etc.) -->
+    <div class="festival-layer" id="festivalLayer"></div>
+  </div>
+
+  <!-- Main Top Bar (hidden during active lesson for focus, just like Duolingo) -->
+  <header class="topbar" id="mainTopbar">
+    <button class="brand" id="goHomeBtn" type="button" aria-label="Back to Home">
+      <span class="brand-badge" aria-hidden="true">M</span>
+      <span class="brand-text">
+        <span class="brand-title"><span id="headerName">Math Quest</span></span>
+        <span class="brand-sub" id="headerGradeLabel">Grade 1</span>
+      </span>
+    </button>
+
+    <div class="topbar-actions">
+      <button class="stat-pill xp-pill" id="xpGoalBtn" type="button" title="Daily XP Goal">
+        <span class="stat-icon">⚡</span>
+        <span id="statXP">0</span>
+      </button>
+      <div class="stat-pill streak-pill" title="Current Streak">
+        <span class="stat-icon">🔥</span>
+        <span id="statStreak">0</span>
+      </div>
+      <button class="stat-pill heart-pill" id="heartsHeaderBtn" type="button" title="Hearts">
+        <span class="stat-icon">❤️</span>
+        <span id="statHearts">5/5</span>
+      </button>
+      <button class="icon-btn" id="progressBtn" type="button" title="My Progress" aria-label="View Progress">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 20V10M12 20V4M6 20v-6" />
+        </svg>
+      </button>
+      <button class="icon-btn" id="soundBtn" type="button" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+        <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        </svg>
+        <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" type="button" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME: DUOLINGO-STYLE LEARNING PATH -->
+    <section id="view-home" class="view active" aria-label="Learning Path">
+      <div class="home-layout">
+        <!-- Winding Skill Path -->
+        <div class="path-column">
+          <!-- Grade Unit Bar -->
+          <div class="unit-banner">
+            <div class="unit-hero-left">
+              <button class="banner-buddy-btn" id="homeBuddyBtn" type="button" title="Tap me!" aria-label="Tap your math buddy">
+                <span id="homeBuddySvg"></span>
+              </button>
+              <div class="unit-copy">
+                <span class="unit-kicker" id="unitKicker">UNIT 1 • GRADES 1–5</span>
+                <h1 class="unit-title" id="heroTitle">Let's master math!</h1>
+                <div class="unit-sub-row">
+                  <span class="unit-speech" id="homeBuddyLine">Hey champ, let's play!</span>
+                  <button class="festival-pill hidden" id="festivalPill" type="button" title="Change festival background"></button>
+                </div>
+              </div>
+            </div>
+            <div class="grade-bar" role="group" aria-label="Select grade">
+              <button class="grade-pill active" data-grade="1" type="button">G1</button>
+              <button class="grade-pill" data-grade="2" type="button">G2</button>
+              <button class="grade-pill" data-grade="3" type="button">G3</button>
+              <button class="grade-pill" data-grade="4" type="button">G4</button>
+              <button class="grade-pill" data-grade="5" type="button">G5</button>
+            </div>
+          </div>
+
+          <!-- Saved Lesson Resume Banner (persisted in localStorage) -->
+          <div class="resume-banner hidden" id="resumeBanner">
+            <div class="resume-copy">
+              <span class="resume-kicker">⏸️ SAVED IN PROGRESS</span>
+              <strong id="resumeTitle">Addition • Grade 1 (Q 1/30)</strong>
+            </div>
+            <div class="resume-actions">
+              <button class="duo-btn duo-btn-outline sm-btn" id="discardSavedBtn" type="button">Discard</button>
+              <button class="duo-btn duo-btn-blue sm-btn" id="resumeSavedBtn" type="button">RESUME →</button>
+            </div>
+          </div>
+
+          <div class="skill-path" id="skillPath">
+            <!-- Populated by js/app.js as a winding zig-zag Duolingo path -->
+          </div>
+        </div>
+
+        <!-- Side Status Panel (stacks cleanly on mobile) -->
+        <aside class="side-rail">
+          <div class="duo-card buddy-card">
+            <div class="goal-head">
+              <h3>Your Buddy</h3>
+              <span class="goal-badge" id="activeBuddyName" style="color:var(--duo-blue-dark);">Leo</span>
+            </div>
+            <div class="buddy-picker" id="buddyPicker" role="group" aria-label="Choose your math buddy">
+              <!-- Populated by js/app.js -->
+            </div>
+          </div>
+
+          <div class="duo-card goal-card">
+            <div class="goal-head">
+              <h3>Daily Goal</h3>
+              <span class="goal-badge" id="goalBadge">0 / 30 XP</span>
+            </div>
+            <div class="goal-bar-wrap">
+              <div class="goal-bar-fill" id="goalBarFill" style="width: 0%"></div>
+            </div>
+            <p class="goal-msg" id="goalMsg">Finish a lesson to earn +10 XP!</p>
+          </div>
+
+          <div class="duo-card crowns-card">
+            <div class="goal-head">
+              <h3>Quest Length</h3>
+              <span class="goal-badge" id="lenDisplay">30 Qs</span>
+            </div>
+            <div class="len-group">
+              <button class="len-pill active" data-len="30" type="button">30</button>
+              <button class="len-pill" data-len="40" type="button">40</button>
+              <button class="len-pill" data-len="50" type="button">50</button>
+            </div>
+            <p class="tier-legend">🟢 1–10 Easy • 🟡 11–20 Med • 🔴 21+ Hard</p>
+          </div>
+
+          
+          <div class="duo-card quest-card">
+            <div class="quest-head">
+              <span class="quest-emoji">🏆</span>
+              <div>
+                <h3 id="levelTitle">Math Explorer</h3>
+                <p id="starsSummary">0 stars collected</p>
+              </div>
+            </div>
+            <button class="duo-btn duo-btn-blue full-btn" id="quickPracticeBtn" type="button">
+              ⚡ Quick Mixed Practice
+            </button>
+            <button class="duo-btn duo-btn-outline full-btn" id="refillFromSideBtn" type="button">
+              ❤️ Hearts (<span id="sideHearts">5</span>/5) <span class="heart-timer-mini hidden" id="sideHeartTimer"></span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STUDY / GUIDEBOOK VIEW -->
+    <section id="view-study" class="view" aria-label="Guidebook">
+      <div class="subpage-bar">
+        <button class="duo-btn duo-btn-outline sm-btn" id="studyBackBtn" type="button">← Back</button>
+        <div class="subpage-grade-badge" id="studyGradeBadge">Grade 1</div>
+      </div>
+
+      <div class="study-card duo-card">
+        <div class="study-header">
+          <div class="study-icon" id="studyIcon">+</div>
+          <div>
+            <h1 class="study-title" id="studyTitle">Addition</h1>
+            <p class="study-subtitle" id="studySubtitle">Guidebook</p>
+          </div>
+        </div>
+
+        <div class="study-tabs" role="tablist">
+          <button class="study-tab active" data-tab="lesson" role="tab" aria-selected="true" type="button">Key Idea</button>
+          <button class="study-tab" data-tab="example" role="tab" aria-selected="false" type="button">Example</button>
+          <button class="study-tab" data-tab="playground" role="tab" aria-selected="false" type="button">Try It Before Practice</button>
+        </div>
+
+        <div class="study-body" id="studyBody"></div>
+
+        <div class="study-footer">
+          <button class="duo-btn duo-btn-green" id="startQuizFromStudyBtn" type="button">START LESSON →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DUOLINGO-STYLE INTERACTIVE LESSON VIEW -->
+    <section id="view-quiz" class="view lesson-view" aria-label="Interactive Lesson">
+      <!-- Slim Top Progress Header -->
+      <div class="lesson-topbar">
+        <button class="lesson-close-btn" id="quizQuitBtn" type="button" aria-label="Exit lesson">✕</button>
+        <div class="duo-progress-track">
+          <div class="duo-progress-fill" id="quizProgressFill" style="width: 0%">
+            <span class="duo-progress-shine"></span>
+          </div>
+          <span class="tier-divider d1" id="tierDiv1" aria-hidden="true"></span>
+          <span class="tier-divider d2" id="tierDiv2" aria-hidden="true"></span>
+        </div>
+        <span class="q-counter" id="quizCounter">1/30</span>
+        <button class="lesson-hearts" id="lessonHearts" type="button" title="Hearts (refills 1 every hour)">
+          <span class="heart-ico">❤️</span>
+          <span id="lessonHeartCount">5/5</span>
+        </button>
+      </div>
+
+      <!-- Level-Up Celebration Banner (Easy -> Medium -> Hard) -->
+      <div class="level-up-toast hidden" id="levelUpToast" role="status" aria-live="polite">
+        <span id="levelUpEmoji">🚀</span>
+        <strong id="levelUpText">Level Up! MEDIUM Unlocked!</strong>
+      </div>
+
+      <!-- Main Question Stage -->
+      <div class="lesson-stage">
+        <div class="lesson-head-row">
+          <span class="q-diff-badge diff-easy" id="qDiffBadge">🟢 Easy</span>
+          <span class="q-badge" id="qTopicBadge">Addition</span>
+          <span class="q-mode-pill" id="qModePill">Tap to answer</span>
+          <span class="q-simple-badge hidden" id="qSimpleBadge">🖼️ Pictorial</span>
+          <span class="q-retry-badge hidden" id="qRetryBadge">🔄 Try again!</span>
+          <span class="q-streak-badge hidden" id="qStreakBadge">🔥 3 streak!</span>
+        </div>
+
+        <!-- Live Duolingo-style Character + Speech Bubble -->
+        <div class="lesson-buddy-row" id="lessonBuddyRow">
+          <button class="lesson-buddy-btn" id="lessonBuddyBtn" type="button" title="Tap for a cheer!" aria-label="Tap buddy for a cheer">
+            <span id="lessonBuddySvg"></span>
+          </button>
+          <div class="speech-bubble" id="lessonBuddyBubble">
+            <span id="lessonBuddyLine">You got this!</span>
+          </div>
+        </div>
+
+        <h2 class="lesson-prompt" id="questionPrompt">4 + 3 = ?</h2>
+        <p class="lesson-subprompt hidden" id="questionSubprompt"></p>
+
+        <!-- Big Visual / Illustration Area -->
+        <div class="question-visual hidden" id="questionVisual"></div>
+
+        <!-- Dynamic Interactive Answer Area -->
+        <div class="interactive-area" id="interactiveArea">
+          <!-- Populated per interactiveType: choice | shade | build | type | tiles -->
+        </div>
+
+        <!-- Inline Hint Box -->
+        <div class="hint-box hidden" id="hintBox"></div>
+      </div>
+
+      <!-- Sticky Bottom Duolingo CHECK / CONTINUE Drawer -->
+      <footer class="lesson-drawer" id="lessonDrawer">
+        <div class="drawer-inner" id="drawerIdle">
+          <div class="drawer-tools">
+            <button class="duo-btn duo-btn-blue guide-big-btn" id="quizStudyBtn" type="button" title="Open Guidebook">📖 GUIDE</button>
+            <button class="duo-btn duo-btn-outline sm-btn" id="simplifyBtn" type="button" aria-pressed="false">🖼️ Pictorial</button>
+            <button class="duo-btn duo-btn-outline sm-btn" id="hintBtn" type="button">💡 Hint</button>
+          </div>
+          <button class="duo-btn duo-btn-green check-btn" id="checkBtn" type="button" disabled>CHECK</button>
+        </div>
+
+        <div class="drawer-inner drawer-feedback hidden" id="drawerFeedback" role="status" aria-live="polite">
+          <div class="fb-left">
+            <div class="fb-circle" id="feedbackIcon">✓</div>
+            <div>
+              <div class="fb-title" id="feedbackTitle">Awesome!</div>
+              <div class="fb-text" id="feedbackText"></div>
+            </div>
+          </div>
+          <button class="duo-btn check-btn" id="nextBtn" type="button">CONTINUE</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- LESSON COMPLETE SUMMARY VIEW -->
+    <section id="view-summary" class="view" aria-label="Lesson Complete">
+      <div class="summary-card duo-card">
+        <div class="summary-buddy" id="summaryBuddySvg"></div>
+        <div class="summary-celebrate" id="summaryStars">🎉</div>
+        <h1 class="summary-title" id="summaryTitle">Lesson Complete!</h1>
+        <p class="summary-sub" id="summarySub">Great job!</p>
+
+        <div class="summary-stats">
+          <div class="summary-stat xp-card">
+            <span class="s-top">TOTAL XP</span>
+            <span class="s-val" id="sumXP">+14 XP</span>
+          </div>
+          <div class="summary-stat acc-card">
+            <span class="s-top">ACCURACY</span>
+            <span class="s-val" id="sumAccuracy">100%</span>
+          </div>
+          <div class="summary-stat time-card">
+            <span class="s-top">TIME</span>
+            <span class="s-val" id="sumTime">1:12</span>
+          </div>
+        </div>
+
+        <div class="tier-summary-row hidden" id="tierSummaryRow">
+          <span class="tier-chip diff-easy" id="sumEasy">🟢 Easy: 0/10</span>
+          <span class="tier-chip diff-medium" id="sumMed">🟡 Medium: 0/10</span>
+          <span class="tier-chip diff-hard" id="sumHard">🔴 Hard: 0/10</span>
+        </div>
+
+        <div class="summary-actions">
+          <button class="duo-btn duo-btn-outline" id="sumHomeBtn" type="button">CONTINUE TO PATH</button>
+          <button class="duo-btn duo-btn-green" id="sumRetryBtn" type="button">PRACTICE AGAIN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESS VIEW -->
+    <section id="view-progress" class="view" aria-label="Progress">
+      <div class="subpage-bar">
+        <button class="duo-btn duo-btn-outline sm-btn" id="progressBackBtn" type="button">← Back</button>
+        <button class="duo-btn duo-btn-red sm-btn" id="resetProgressBtn" type="button">Reset Stats</button>
+      </div>
+
+      <div class="progress-hero duo-card">
+        <h1 id="progressTitle">My Stats</h1>
+        <p id="progressSubtitle">Keep your streak alive every day!</p>
+        <div class="progress-kpis">
+          <div class="kpi"><span class="kpi-val" id="kpiTotalXP">0</span><span class="kpi-lbl">Total XP</span></div>
+          <div class="kpi"><span class="kpi-val" id="kpiTotalAnswered">0</span><span class="kpi-lbl">Solved</span></div>
+          <div class="kpi"><span class="kpi-val" id="kpiAccuracy">0%</span><span class="kpi-lbl">Accuracy</span></div>
+          <div class="kpi"><span class="kpi-val" id="kpiBestStreak">0</span><span class="kpi-lbl">Best Streak</span></div>
+        </div>
+      </div>
+
+      <div class="progress-grid" id="progressGrid"></div>
+    </section>
+  </main>
+
+  <!-- Node Popover (Duolingo floating bubble when clicking a path node) -->
+  <div class="popover-backdrop hidden" id="nodePopoverBackdrop">
+    <div class="node-popover" id="nodePopover" role="dialog" aria-modal="true">
+      <div class="pop-head">
+        <span class="pop-icon" id="popIcon">+</span>
+        <div>
+          <h3 id="popTitle">Addition</h3>
+          <p id="popLevel">Level 1 of 3 • Grade 1</p>
+        </div>
+      </div>
+      <p class="pop-desc" id="popDesc">Add numbers up to 20 with apples & dots.</p>
+      <div class="pop-actions">
+        <button class="duo-btn duo-btn-outline full-btn" id="popGuideBtn" type="button">📖 GUIDEBOOK</button>
+        <button class="duo-btn duo-btn-green full-btn" id="popStartBtn" type="button">START +10 XP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Big Answer Feedback Pop-up Modal -->
+  <div class="modal-backdrop hidden" id="answerPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div class="modal-card duo-card answer-popup-card" id="answerPopupCard">
+      <div class="answer-popup-buddy" id="popupBuddySvg"></div>
+      <div class="answer-popup-badge" id="popupIcon">✓</div>
+      <h2 class="answer-popup-title" id="popupTitle">AWESOME!</h2>
+      <div class="answer-popup-answer" id="popupAnswerText"></div>
+      <p class="answer-popup-explain" id="popupExplainText"></p>
+      <button class="duo-btn duo-btn-green full-btn popup-next-btn" id="popupNextBtn" type="button">CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- Stop Lesson Confirmation Modal (no skipping forward) -->
+  <div class="modal-backdrop hidden" id="stopLessonModal" role="dialog" aria-modal="true" aria-labelledby="stopTitle">
+    <div class="modal-card duo-card">
+      <div class="modal-center">
+        <div style="font-size:2.8rem;">⏸️</div>
+        <h2 id="stopTitle">Stop this lesson?</h2>
+        <p class="modal-desc" id="stopDesc">Your exact question and progress are saved in local storage so you can resume anytime. (You cannot skip forward past this question.)</p>
+      </div>
+      <div class="modal-stack-btns">
+        <button class="duo-btn duo-btn-green full-btn" id="resumeLessonBtn" type="button">KEEP GOING</button>
+        <button class="duo-btn duo-btn-red full-btn" id="confirmStopBtn" type="button">STOP & EXIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Out of Hearts Modal -->
+  <div class="modal-backdrop hidden" id="heartsModal" role="dialog" aria-modal="true">
+    <div class="modal-card duo-card">
+      <div class="modal-center">
+        <div id="heartsBuddySvg"></div>
+        <div class="big-heart-broken">💔</div>
+        <h2 id="heartsModalTitle">Out of Hearts!</h2>
+        <p class="modal-desc" id="heartsModalDesc">Hearts refill automatically (1 every hour). Do a quick 3-question practice to earn them back now!</p>
+        <div class="heart-refill-countdown hidden" id="heartRefillCountdown">Next heart in 59:59</div>
+      </div>
+      <div class="modal-stack-btns">
+        <button class="duo-btn duo-btn-blue full-btn" id="practiceRefillBtn" type="button">⚡ PRACTICE TO EARN HEARTS</button>
+        <button class="duo-btn duo-btn-outline full-btn" id="closeHeartsBtn" type="button">BACK TO PATH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card duo-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-field">
+        <label for="studentNameInput">Student Name</label>
+        <input id="studentNameInput" type="text" maxlength="24" placeholder="Your name (optional)" />
+      </div>
+
+      <div class="modal-field">
+        <span class="field-label">Theme</span>
+        <div class="theme-picker">
+          <button class="theme-chip" data-theme="sunny" type="button"><span class="chip-dot sunny"></span> Sunny</button>
+          <button class="theme-chip" data-theme="ocean" type="button"><span class="chip-dot ocean"></span> Ocean</button>
+          <button class="theme-chip" data-theme="berry" type="button"><span class="chip-dot berry"></span> Berry</button>
+          <button class="theme-chip" data-theme="midnight" type="button"><span class="chip-dot midnight"></span> Night</button>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label for="festivalSelect">Festival Background</label>
+        <select id="festivalSelect" class="festival-select">
+          <option value="auto">✨ Auto (by Today's Date)</option>
+          <option value="christmas">🎄 Christmas</option>
+          <option value="diwali">🪔 Diwali</option>
+          <option value="newyear">🎆 New Year</option>
+          <option value="pongal">🪁 Pongal / Sankranti</option>
+          <option value="holi">🎨 Holi</option>
+          <option value="eid">🌙 Eid</option>
+          <option value="halloween">🎃 Halloween</option>
+          <option value="spring">🌸 Spring Bloom</option>
+          <option value="none">Off (Classic Theme Only)</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button class="duo-btn duo-btn-green full-btn" id="saveSettingsBtn" type="button">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="js/utils.js?v=14"></script>
+  <script src="js/visuals.js?v=14"></script>
+  <script src="js/characters.js?v=14"></script>
+  <script src="js/festivals.js?v=14"></script>
+  <script src="js/questions.js?v=14"></script>
+  <script src="js/lessons.js?v=14"></script>
+  <script src="js/app.js?v=16"></script>
+</body>
+</html>
