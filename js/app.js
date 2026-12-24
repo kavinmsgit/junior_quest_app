@@ -22,6 +22,7 @@
       timerEnabled: false,
       timerSeconds: 90,
       fontSize: "md",
+      tourDone: false,
       totalXP: 0,
       dailyXP: 0,
       lastDay: todayKey(),
@@ -1731,8 +1732,29 @@
     syncTopbarHighlight();
   });
 
+  const replayTourBtn = document.getElementById("replayTourBtn");
+  if (replayTourBtn) {
+    replayTourBtn.addEventListener("click", () => {
+      closeSettings();
+      if (!views.home.classList.contains("active")) showView("home");
+      window.scrollTo({ top: 0, behavior: "auto" });
+      if (window.MathApp.tour) {
+        setTimeout(() => {
+          window.MathApp.tour.start({
+            getBuddyId: () => state.buddyId || "leo",
+            onDone: () => {
+              state.tourDone = true;
+              saveState();
+            },
+          });
+        }, 120);
+      }
+    });
+  }
+
   // Keyboard shortcuts: G = Guide, P = Pictorial, H = Hint, 1-4 = choices, Enter = Check/Continue, ArrowLeft = Prev
   window.addEventListener("keydown", (e) => {
+    if (window.MathApp.tour && window.MathApp.tour.isActive()) return;
     if (e.key === "Escape") {
       closeNodePopover();
       closeSettings();
@@ -1798,4 +1820,18 @@
   setInterval(tickHeartRefill, 1000);
   renderPath();
   syncTopbarHighlight();
+
+  // Launch interactive feature tour automatically for first-time users
+  if (!state.tourDone && window.MathApp.tour && views.home.classList.contains("active")) {
+    setTimeout(() => {
+      if (state.tourDone || !views.home.classList.contains("active")) return;
+      window.MathApp.tour.start({
+        getBuddyId: () => state.buddyId || "leo",
+        onDone: () => {
+          state.tourDone = true;
+          saveState();
+        },
+      });
+    }, 500);
+  }
 })();

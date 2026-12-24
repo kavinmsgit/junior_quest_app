@@ -36,7 +36,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <!-- Layered Scenic Math Background (non-interactive, theme-reactive) -->
@@ -444,6 +444,14 @@
     </section>
   </main>
 
+  <footer class="app-footer" aria-label="Credits">
+    <div class="footer-pill">
+      <span class="footer-brand">Math Quest</span>
+      <span class="footer-dot" aria-hidden="true">•</span>
+      <span>Made with <span class="footer-heart" aria-hidden="true">❤️</span> by <strong class="footer-credit">Kavin</strong></span>
+    </div>
+  </footer>
+
   <!-- Node Popover (Duolingo floating bubble when clicking a path node) -->
   <div class="popover-backdrop hidden" id="nodePopoverBackdrop">
     <div class="node-popover" id="nodePopover" role="dialog" aria-modal="true">
@@ -568,7 +576,8 @@
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="modal-footer modal-footer-stack">
+        <button class="duo-btn duo-btn-blue full-btn" id="replayTourBtn" type="button">🎯 TAKE APP TOUR</button>
         <button class="duo-btn duo-btn-green full-btn" id="saveSettingsBtn" type="button">SAVE</button>
       </div>
     </div>
@@ -582,6 +591,7 @@
   <script src="js/festivals.js?v=17"></script>
   <script src="js/questions.js?v=17"></script>
   <script src="js/lessons.js?v=17"></script>
-  <script src="js/app.js?v=21"></script>
+  <script src="js/tour.js?v=1"></script>
+  <script src="js/app.js?v=22"></script>
 </body>
 </html>
